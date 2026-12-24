@@ -1,4 +1,3 @@
-
 // TopGlass         persistent header glass that morphs between pages
 // ---------------------------------------------------------------------------
 // Persistent top glass, same 51px height as MorphBar so top and bottom match. Put it above your Navigator (MaterialApp.builder), like
@@ -27,13 +26,23 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 import 'capsule_glass.dart';
 
 class TopLayout {
-  const TopLayout({this.left, this.leftWidth = 51, this.leftGlassWidth, this.right, this.rightWidth = 51, this.leftTop = 0, this.key});
+  const TopLayout({
+    this.left,
+    this.leftWidth = 51,
+    this.leftGlassWidth,
+    this.right,
+    this.rightWidth = 51,
+    this.leftTop = 0,
+    this.key,
+  });
   final Widget? left, right;
   final double leftWidth, rightWidth;
+
   /// Width of the glass inside the left slot, from its left edge. Null = the
   /// whole slot. Home: 51, so only the avatar turns into a glass circle while
   /// the name beside it stays flat and fades out (no empty glass on the right).
   final double? leftGlassWidth;
+
   /// Vertical offset of the left slot. BTC page: the star starts beside the
   /// coin row and docks in the header as you scroll:
   /// leftTop = max(0, coinRowY - scrollOffset); glass = docked ? 1 : 0.
@@ -48,24 +57,45 @@ class TopLayout {
 }
 
 class TopGlass extends StatelessWidget {
-  const TopGlass({super.key, required this.layout, required this.glass, this.title, this.titleOpacity = 1, this.titleGlass = 0, this.titleOffset = Offset.zero, this.mini, this.onExpand});
+  const TopGlass({
+    super.key,
+    required this.layout,
+    required this.glass,
+    this.title,
+    this.titleOpacity = 1,
+    this.titleGlass = 0,
+    this.titleOffset = Offset.zero,
+    this.mini,
+    this.onExpand,
+    this.background,
+  });
+
+  /// Painted behind everything else in the header, filling the same box (top
+  /// padding + 51px row). Use it for a scroll-edge fade so the caller doesn't
+  /// need a second Positioned + IgnorePointer layer in its own Stack.
+  final Widget? background;
+
   /// The bar's shrink state (MorphBar.mini). When the bar shrinks on scroll the
   /// header shrinks with it: same scale (.84), same spring, anchored at the top.
   final ValueListenable<bool>? mini;
+
   /// Called on any touch of the header, so a shrunk header (and bar) grows back.
   /// The touched button still runs its action in the same motion.
   final VoidCallback? onExpand;
   final TopLayout layout;
   final double glass;
+
   /// A title that stays while the page scrolls (BTC, Search). Sticks to the
   /// left: 12px after the left button, or at the left edge. Animate its font
   /// size yourself (Search: 30 -> 18, BTC: 26 -> 15) with the same value you
   /// pass as [titleGlass].
   final Widget? title;
   final double titleOpacity;
+
   /// 0 = flat text (page at the top), 1 = text inside a 51px glass pill.
   /// Search: (offset / 40).clamp(0, 1). BTC: the dock progress `d` below.
   final double titleGlass;
+
   /// Moves the title away from its docked spot. BTC page: the header title IS
   /// the coin row's title (hide the one in the page). It rides up with the
   /// row, then docks smoothly:
@@ -75,7 +105,12 @@ class TopGlass extends StatelessWidget {
   /// and the title's font size goes 26 -> 15 with d.
   final Offset titleOffset;
 
-  Widget _slot(Widget? child, double width, Alignment align, [double? glassWidth]) => TweenAnimationBuilder<double>(
+  Widget _slot(
+    Widget? child,
+    double width,
+    Alignment align, [
+    double? glassWidth,
+  ]) => TweenAnimationBuilder<double>(
     tween: Tween(end: child == null ? 0 : width),
     duration: const Duration(milliseconds: 550),
     curve: Curves.easeInOutCubic,
@@ -89,26 +124,38 @@ class TopGlass extends StatelessWidget {
           child: SizedBox(
             width: w,
             height: h,
-            child: Stack(fit: StackFit.expand, children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: SizedBox(
-                  width: math.min(glassWidth ?? w, w),
-                  height: h,
-                  child: LiquidGlassVisibility(
-                    visibility: glass,
-                    child: capsuleGlass(radius: h / 2, child: const SizedBox.expand()),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: SizedBox(
+                    width: math.min(glassWidth ?? w, w),
+                    height: h,
+                    child: LiquidGlassVisibility(
+                      visibility: glass,
+                      child: capsuleGlass(
+                        radius: h / 2,
+                        child: const SizedBox.expand(),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(h / 2),
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  child: KeyedSubtree(key: ValueKey(layout.key), child: Align(alignment: align, child: child ?? const SizedBox())),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(h / 2),
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 350),
+                    child: KeyedSubtree(
+                      key: ValueKey(layout.key),
+                      child: Align(
+                        alignment: align,
+                        child: child ?? const SizedBox(),
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ]),
+              ],
+            ),
           ),
         ),
       );
@@ -144,59 +191,103 @@ class TopGlass extends StatelessWidget {
   );
 
   Widget _header(BuildContext context, bool m) => Padding(
-    padding: EdgeInsets.fromLTRB(14, MediaQuery.paddingOf(context).top + 8, 14, 0),
-    child: Stack(alignment: Alignment.center, children: [
-      if (title != null)
-        Positioned.fill(
-          child: _shrink(m, Alignment.centerLeft, AnimatedPadding(
-            duration: const Duration(milliseconds: 550),
-            curve: Curves.easeInOutCubic,
-            padding: EdgeInsets.only(left: layout.left == null ? 0 : layout.leftWidth + 12),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Transform.translate(
-                // The pill has 18px side padding. With no left button and no
-                // glass, pull the text back 14px so it lines up with the
-                // page's 18px content margin (14 header inset + 18 - 14).
-                offset: titleOffset + Offset(layout.left == null ? -14 * (1 - titleGlass) : 0, 0),
-                child: Opacity(
-                  opacity: titleOpacity,
-                  child: SizedBox(
-                    height: 51,
-                    child: Stack(children: [
-                      Positioned.fill(
-                        child: LiquidGlassVisibility(
-                          visibility: titleGlass,
-                          child: capsuleGlass(radius: 25.5, child: const SizedBox.expand()),
+    padding: EdgeInsets.fromLTRB(
+      14,
+      MediaQuery.paddingOf(context).top + 8,
+      14,
+      0,
+    ),
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        if (background != null) Positioned.fill(child: background!),
+        if (title != null)
+          Positioned.fill(
+            child: _shrink(
+              m,
+              Alignment.centerLeft,
+              AnimatedPadding(
+                duration: const Duration(milliseconds: 550),
+                curve: Curves.easeInOutCubic,
+                padding: EdgeInsets.only(
+                  left: layout.left == null ? 0 : layout.leftWidth + 12,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Transform.translate(
+                    // The pill has 18px side padding. With no left button and no
+                    // glass, pull the text back 14px so it lines up with the
+                    // page's 18px content margin (14 header inset + 18 - 14).
+                    offset:
+                        titleOffset +
+                        Offset(
+                          layout.left == null ? -14 * (1 - titleGlass) : 0,
+                          0,
+                        ),
+                    child: Opacity(
+                      opacity: titleOpacity,
+                      child: SizedBox(
+                        height: 51,
+                        child: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: LiquidGlassVisibility(
+                                visibility: titleGlass,
+                                child: capsuleGlass(
+                                  radius: 25.5,
+                                  child: const SizedBox.expand(),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                              ),
+                              child: Center(
+                                widthFactor: 1,
+                                child: DefaultTextStyle(
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  child: title!,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
-                        child: Center(
-                          widthFactor: 1,
-                          child: DefaultTextStyle(
-                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
-                            child: title!,
-                          ),
-                        ),
-                      ),
-                    ]),
+                    ),
                   ),
                 ),
               ),
             ),
-          )),
+          ),
+        Row(
+          children: [
+            Transform.translate(
+              offset: Offset(0, layout.leftTop),
+              child: _shrink(
+                m,
+                Alignment.centerLeft,
+                _slot(
+                  layout.left,
+                  layout.leftWidth,
+                  Alignment.centerLeft,
+                  layout.leftGlassWidth,
+                ),
+              ),
+            ),
+            const Spacer(),
+            _shrink(
+              m,
+              Alignment.centerRight,
+              _slot(layout.right, layout.rightWidth, Alignment.centerRight),
+            ),
+          ],
         ),
-      Row(children: [
-        Transform.translate(
-          offset: Offset(0, layout.leftTop),
-          child: _shrink(m, Alignment.centerLeft,
-              _slot(layout.left, layout.leftWidth, Alignment.centerLeft, layout.leftGlassWidth)),
-        ),
-        const Spacer(),
-        _shrink(m, Alignment.centerRight, _slot(layout.right, layout.rightWidth, Alignment.centerRight)),
-      ]),
-    ]),
+      ],
+    ),
   );
 }
-

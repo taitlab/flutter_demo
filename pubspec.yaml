@@ -37,6 +37,7 @@ dependencies:
 
   get: ^4.7.3
   liquid_glass_renderer: ^1.0.0-dev.3
+  easy_refresh: ^4.0.0
 
 dev_dependencies:
   flutter_test:

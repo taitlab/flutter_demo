@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import 'glass/app.dart';
 
-void main() {
+Future<void> main() async {
+  await LiquidGlass.precache();
+
   runApp(const App());
 }
 

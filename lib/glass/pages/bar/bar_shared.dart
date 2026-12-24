@@ -1,66 +1,29 @@
+// Shared shell and card for the bar demo pages (pages/bar/*).
+
 import 'package:flutter/material.dart';
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const _PageShell(
-      title: '首页',
-      subtitle: '欢迎回来 👋',
-      children: [_Card(title: '今日概览', text: 'GetX 路由跳转，底部栏浮在最上层。')],
-    );
-  }
-}
+import '../../widgets/morph_bar.dart';
+import 'morph_bar.dart';
 
-class DiscoverPage extends StatelessWidget {
-  const DiscoverPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const _PageShell(
-      title: '发现',
-      subtitle: '探索精彩内容',
-      children: [_Card(title: '推荐', text: 'Get.offNamed 替换页面，底部栏始终可见。')],
-    );
-  }
-}
-
-class NotificationPage extends StatelessWidget {
-  const NotificationPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const _PageShell(
-      title: '通知',
-      subtitle: '最新动态',
-      children: [_Card(title: '系统通知', text: 'GetX 路由跳转，底部栏单列布局。')],
-    );
-  }
-}
-
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const _PageShell(
-      title: '我的',
-      subtitle: '个人中心',
-      children: [_Card(title: '张三', text: 'zhangsan@example.com')],
-    );
-  }
-}
-
-class _PageShell extends StatelessWidget {
+class BarPageShell extends StatelessWidget {
   final String title;
   final String subtitle;
   final List<Widget> children;
 
-  const _PageShell({
+  /// 进入该页面时，全局底部 MorphBar 切到的形态（setBarMode → go）。
+  final BarMode mode;
+
+  const BarPageShell({
+    super.key,
     required this.title,
     required this.subtitle,
     required this.children,
+    this.mode = BarMode.toolbar,
   });
 
   @override
   Widget build(BuildContext context) {
+    setBarMode(mode); // post-frame 执行，重复同值时 go 内部直接忽略
     return Scaffold(
       body: SafeArea(
         child: ListView(
@@ -88,10 +51,10 @@ class _PageShell extends StatelessWidget {
   }
 }
 
-class _Card extends StatelessWidget {
+class BarCard extends StatelessWidget {
   final String title;
   final String text;
-  const _Card({required this.title, required this.text});
+  const BarCard({super.key, required this.title, required this.text});
 
   @override
   Widget build(BuildContext context) {

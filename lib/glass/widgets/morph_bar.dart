@@ -112,6 +112,7 @@ class MorphBar extends StatefulWidget {
     this.secondaryLabel = 'Accelerate',
     this.shareLabel = 'Share',
     this.ctaEnabled = true,
+    this.initialMode = BarMode.toolbar,
   });
   /// Bottom-bar back (there is no back button at the top of any page).
   final VoidCallback? onBack;
@@ -129,6 +130,7 @@ class MorphBar extends StatefulWidget {
   final VoidCallback? onAddWallet;
   final VoidCallback? onShare;
   final ValueChanged<String>? onSearch;
+  final BarMode initialMode;
 
   @override
   State<MorphBar> createState() => MorphBarState();
@@ -139,7 +141,7 @@ class MorphBarState extends State<MorphBar>
   late final _ctrl = AnimationController(vsync: this, duration: _duration);
   final _focus = FocusNode();
   final _text = TextEditingController();
-  BarMode _to = BarMode.toolbar;
+  late BarMode _to = widget.initialMode;
   _Layout? _from; // where the running animation started
   _Layout? _now; // last drawn frame, so a new tap can start mid-animation
 

@@ -1,7 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'pages.dart';
+import 'pages/bar/add_wallet_page.dart';
+import 'pages/bar/back_page.dart';
+import 'pages/bar/choice_page.dart';
+import 'pages/bar/detail_page.dart';
+import 'pages/bar/menu_page.dart';
+import 'pages/bar/morph_bar.dart';
+import 'pages/bar/search_page.dart';
+import 'pages/bar/share_page.dart';
+import 'pages/bar/slider_page.dart';
+import 'pages/bar/toolbar_page.dart';
+import 'pages/lab/confirm_send_page.dart';
+import 'pages/lab/failed_page.dart';
+import 'pages/lab/receipt_page.dart';
+import 'pages/lab/success_page.dart';
+import 'pages/demo_page.dart';
 import 'widgets/morph_bar.dart';
 
 class App extends StatefulWidget {
@@ -11,10 +25,18 @@ class App extends StatefulWidget {
 }
 
 class _AppState extends State<App> {
-  final _bar = GlobalKey<MorphBarState>();
   // _AppState 的 context 在 MaterialApp 之上，ScaffoldMessenger.of(context)
   // 找不到内部的 ScaffoldMessenger，改用 GlobalKey 直接拿 state。
   final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  // 统一注册入口：GetPage 只能选内置转场枚举，最接近 demoPushRoute 的是
+  // rightToLeft；页面内部的 context.pushDemo 仍走完整的 demoPushRoute 动画。
+  static GetPage route(String name, Widget Function() page) => GetPage(
+        name: name,
+        page: page,
+        transition: Transition.rightToLeft,
+        transitionDuration: const Duration(milliseconds: 550),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -22,16 +44,29 @@ class _AppState extends State<App> {
       title: 'GetX + 全局底部栏',
       scaffoldMessengerKey: _messenger,
       theme: ThemeData(
-        scaffoldBackgroundColor: Colors.black,
+        scaffoldBackgroundColor: Color(0xFF12122A),
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
       initialRoute: '/home',
       getPages: [
-        GetPage(name: '/home', page: () => const HomePage()),
-        GetPage(name: '/discover', page: () => const DiscoverPage()),
-        GetPage(name: '/notification', page: () => const NotificationPage()),
-        GetPage(name: '/profile', page: () => const ProfilePage()),
+        route('/home', () => const HomePage()),
+
+        // 每个 BarMode 一页，进入即 go(对应形态)。
+        route('/bar/toolbar', () => const ToolbarPage()),
+        route('/bar/add-wallet', () => const AddWalletPage()),
+        route('/bar/share', () => const SharePage()),
+        route('/bar/search', () => const SearchPage()),
+        route('/bar/detail', () => const DetailPage()),
+        route('/bar/menu', () => const MenuPage()),
+        route('/bar/back', () => const BackPage()),
+        route('/bar/choice', () => const ChoicePage()),
+        route('/bar/slider', () => const SliderPage()),
+
+        route('/lab/confirm-send', () => const ConfirmSendPage()),
+        route('/lab/success', () => const SuccessPage()),
+        route('/lab/receipt', () => const ReceiptPage()),
+        route('/lab/failed', () => const FailedPage()),
       ],
       // 关键：builder 把底部栏包在根 Navigator 之外
       builder: (context, child) {
@@ -51,11 +86,11 @@ class _AppState extends State<App> {
                     builder: (_) => Material(
                       type: MaterialType.transparency,
                       child: MorphBar(
-                        key: _bar,
+                        key: barKey, // pages/bar 页面进入时经 setBarMode 切形态
                         onMenuItem: _toast,
                         onAddWallet: () => _toast('Add Wallet tapped'),
                         onShare: () => _toast('Share tapped'),
-                        onSearch: (q) => _toast('Search $q'),
+                        onSearch: (q) => (){},
                       ),
                     ),
                   ),
