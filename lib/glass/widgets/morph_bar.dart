@@ -1,5 +1,3 @@
-
-
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
@@ -13,7 +11,17 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 /// slider: back + an empty glass track; lay SlideToConfirm (clear track) over
 /// the right shape so Send / Confirm morph into the slider instead of it
 /// sliding in with the page.
-enum BarMode { toolbar, addWallet, share, search, detail, menu, back, choice, slider }
+enum BarMode {
+  toolbar,
+  addWallet,
+  share,
+  search,
+  detail,
+  menu,
+  back,
+  choice,
+  slider,
+}
 
 const _h = 51.0; // bar height (Figma)
 const _gap = 12.0; // gap between buttons at rest (Figma)
@@ -34,13 +42,21 @@ const _keys = [
   'cancel', 'icons', 'back', 'search', 'acc', 'wallet', 'share', //
   'fill', 'mid', 'purple', 'field', 'x', 'icons3', 'more', 'barv', 'menu',
 ];
-const _continuous = {'fill', 'mid', 'purple', 'barv', 'menu'}; // blend smoothly, no crossfade
+const _continuous = {
+  'fill',
+  'mid',
+  'purple',
+  'barv',
+  'menu',
+}; // blend smoothly, no crossfade
 
 _Layout _layoutFor(BarMode m, double w) {
-  Map<String, double> on(Map<String, double> v) =>
-      {for (final k in _keys) k: v[k] ?? (k == 'barv' ? 1 : 0)};
-  final wide = w - _h - _gap;
-  final half = (w - _h - 2 * _gap) / 2;
+  Map<String, double> on(Map<String, double> v) => {
+    for (final k in _keys) k: v[k] ?? (k == 'barv' ? 1 : 0),
+  };
+  // w 可能很小（首帧未就绪时为 0），以下派生宽度统一兜底为非负。
+  final wide = (w - _h - _gap).clamp(0.0, double.infinity);
+  final half = ((w - _h - 2 * _gap) / 2).clamp(0.0, double.infinity);
   switch (m) {
     case BarMode.toolbar:
       return _Layout(wide, 0, _gap, 0, on({'icons': 1, 'search': 1}));
@@ -49,22 +65,47 @@ _Layout _layoutFor(BarMode m, double w) {
     case BarMode.slider:
       return _Layout(_h, 0, _gap, 0, on({'back': 1}));
     case BarMode.choice:
-      return _Layout((w - _gap) / 2, 0, _gap, 0, on({'cancel': 1, 'wallet': 1, 'fill': 1}));
+      return _Layout(
+        ((w - _gap) / 2).clamp(0.0, double.infinity),
+        0,
+        _gap,
+        0,
+        on({'cancel': 1, 'wallet': 1, 'fill': 1}),
+      );
     case BarMode.back: // the right shape shrinks into a drop and vanishes
-      return _Layout(_h, 0, w - _h, 0, on({'back': 1}));
+      return _Layout(
+        _h,
+        0,
+        (w - _h).clamp(0.0, double.infinity),
+        0,
+        on({'back': 1}),
+      );
     case BarMode.share:
-      return _Layout(_h, half, _gap, _gap, on({
-        'back': 1, 'acc': 1, 'share': 1, 'fill': 1, 'mid': 1, 'purple': 1,
-      }));
+      return _Layout(
+        _h,
+        half,
+        _gap,
+        _gap,
+        on({'back': 1, 'acc': 1, 'share': 1, 'fill': 1, 'mid': 1, 'purple': 1}),
+      );
     case BarMode.search:
       return _Layout(wide, 0, _gap, 0, on({'field': 1, 'x': 1}));
     case BarMode.detail:
     case BarMode.menu:
       final menu = m == BarMode.menu;
-      return _Layout(_h, w - 2 * _h - 2 * _gap, _gap, _gap, on({
-        'back': 1, 'icons3': 1, 'more': 1,
-        'barv': menu ? 0 : 1, 'menu': menu ? 1 : 0,
-      }));
+      return _Layout(
+        _h,
+        (w - 2 * _h - 2 * _gap).clamp(0.0, double.infinity),
+        _gap,
+        _gap,
+        on({
+          'back': 1,
+          'icons3': 1,
+          'more': 1,
+          'barv': menu ? 0 : 1,
+          'menu': menu ? 1 : 0,
+        }),
+      );
   }
 }
 
@@ -103,7 +144,11 @@ class MorphBar extends StatefulWidget {
     this.onAddWallet,
     this.onShare,
     this.onSearch,
-    this.menuItems = const ['View On Explorer', 'Add Tag', 'Export Address Private Key'],
+    this.menuItems = const [
+      'View On Explorer',
+      'Add Tag',
+      'Export Address Private Key',
+    ],
     this.onMenuItem,
     this.mini,
     this.onBack,
@@ -114,14 +159,19 @@ class MorphBar extends StatefulWidget {
     this.ctaEnabled = true,
     this.initialMode = BarMode.toolbar,
   });
+
   /// Bottom-bar back (there is no back button at the top of any page).
   final VoidCallback? onBack;
+
   /// The grey middle button in share mode (Accelerate, Copy, Cancel...).
   final VoidCallback? onSecondary;
+
   /// Labels change per page: Add Wallet, Send, Submit, Confirm, Swap...
   final String ctaLabel, secondaryLabel, shareLabel;
+
   /// False: the primary button is dimmed and ignores taps (form not ready).
   final bool ctaEnabled;
+
   /// Shrink state, shared with the header: pass the same notifier to
   /// TopGlass.mini so the top shrinks and grows together with the bar.
   final ValueNotifier<bool>? mini;
@@ -150,7 +200,12 @@ class MorphBarState extends State<MorphBar>
   // Safari-style minimize: shrink on scroll down, grow back on scroll up or tap.
   bool _mini = false;
   void minimize(bool v) {
-    if (v && _to != BarMode.toolbar && _to != BarMode.detail && _to != BarMode.back) return;
+    if (v &&
+        _to != BarMode.toolbar &&
+        _to != BarMode.detail &&
+        _to != BarMode.back) {
+      return;
+    }
     if (v != _mini) setState(() => _mini = v);
     widget.mini?.value = _mini;
   }
@@ -184,60 +239,66 @@ class MorphBarState extends State<MorphBar>
   @override
   Widget build(BuildContext context) {
     final kb = MediaQuery.viewInsetsOf(context).bottom; // keyboard height
-    return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth - 32; // 16px side margins
-      return AnimatedBuilder(
-        animation: _ctrl,
-        builder: (context, _) {
-          final target = _layoutFor(_to, w);
-          final l = _frame(_from ?? target, target, _ctrl.value);
-          _now = l;
-          final barv = l.o['barv']!, menu = l.o['menu']!;
-          final barBottom = kb > 0 ? kb + 10 : 26.0;
-          return Stack(children: [
-            if (menu > .05)
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => go(BarMode.detail),
-                ),
-              ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: barBottom,
-              height: _h,
-              child: IgnorePointer(
-                ignoring: barv < .95,
-                child: Listener(
-                  onPointerDown: (_) => minimize(false),
-                  // Shrink (scroll minimize): every shape shrinks toward its own
-                  // side, so the left shape stays pinned left and search /
-                  // more / actions stay pinned right (see _shape).
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: _mini ? 1 : 0),
-                    duration: const Duration(milliseconds: 500),
-                    curve: Curves.easeOutBack,
-                    builder: (context, m, _) => Transform.translate(
-                      offset: Offset(0, 10 * m),
-                      child: Transform.scale(
-                        scale: .94 + .06 * barv,
-                        // Fades refraction, light and blur, not just opacity.
-                        child: LiquidGlassVisibility(
-                          visibility: barv,
-                          child: _bar(w, l, 1 - .16 * m),
+    return LayoutBuilder(
+      builder: (context, box) {
+        // 首帧或窗口尺寸未就绪时 box.maxWidth 可能是 0（Android 上曾出现
+        // "Width is zero. 0,0"），这里先兜底，避免下游算出负宽度。
+        final w = (box.maxWidth - 32).clamp(0.0, double.infinity);
+        return AnimatedBuilder(
+          animation: _ctrl,
+          builder: (context, _) {
+            final target = _layoutFor(_to, w);
+            final l = _frame(_from ?? target, target, _ctrl.value);
+            _now = l;
+            final barv = l.o['barv']!, menu = l.o['menu']!;
+            final barBottom = kb > 0 ? kb + 10 : 26.0;
+            return Stack(
+              children: [
+                if (menu > .05)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => go(BarMode.detail),
+                    ),
+                  ),
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: barBottom,
+                  height: _h,
+                  child: IgnorePointer(
+                    ignoring: barv < .95,
+                    child: Listener(
+                      onPointerDown: (_) => minimize(false),
+                      // Shrink (scroll minimize): every shape shrinks toward its own
+                      // side, so the left shape stays pinned left and search /
+                      // more / actions stay pinned right (see _shape).
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(end: _mini ? 1 : 0),
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeOutBack,
+                        builder: (context, m, _) => Transform.translate(
+                          offset: Offset(0, 10 * m),
+                          child: Transform.scale(
+                            scale: .94 + .06 * barv,
+                            // Fades refraction, light and blur, not just opacity.
+                            child: LiquidGlassVisibility(
+                              visibility: barv,
+                              child: _bar(w, l, 1 - .16 * m),
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            if (menu > .01) _menu(menu, barBottom, box.maxWidth - 32),
-          ]);
-        },
-      );
-    });
+                if (menu > .01) _menu(menu, barBottom, box.maxWidth - 32),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   static const _menuW = 250.0, _itemH = 46.0;
@@ -246,12 +307,15 @@ class MorphBarState extends State<MorphBar>
   // violet on tap, it swells as a round blob with a little overshoot, and the items come
   // into focus as it lands. Closing runs the same path backwards.
   Widget _menu(double m, double barBottom, double maxW) {
-    final mw = math.min(_menuW, maxW);
+    final mw = math.min(_menuW, maxW).clamp(0.0, double.infinity);
     final mh = widget.menuItems.length * _itemH + 16;
-    final g = (1 + 2.2 * math.pow(m - 1, 3) + 1.2 * math.pow(m - 1, 2)).toDouble(); // overshoot
+    final g = (1 + 2.2 * math.pow(m - 1, 3) + 1.2 * math.pow(m - 1, 2))
+        .toDouble(); // overshoot
     final w = lerpDouble(_h, mw, g)!, h = lerpDouble(_h, mh, g)!;
-    final radius = math.max(26.0,
-        math.min(w, h) / 2 * (1 - g.clamp(0.0, 1.0)) + 26 * g.clamp(0.0, 1.0));
+    final radius = math.max(
+      26.0,
+      math.min(w, h) / 2 * (1 - g.clamp(0.0, 1.0)) + 26 * g.clamp(0.0, 1.0),
+    );
     final sharp = ((m - .3) / .55).clamp(0.0, 1.0);
     return Positioned(
       right: 16,
@@ -264,71 +328,83 @@ class MorphBarState extends State<MorphBar>
           shape: LiquidRoundedSuperellipse(borderRadius: radius),
           settings: const LiquidGlassSettings(),
           appearance: const LiquidGlassAppearance.ios27RegularDark(),
-          child: Stack(fit: StackFit.expand, children: [
-            ColoredBox(color: Colors.black.withValues(alpha: .25)),
-            // The ... dots stay pinned where the button was, fading out fast.
-            Positioned(
-              right: 0,
-              bottom: 0,
-              width: _h,
-              height: _h,
-              child: Opacity(
-                opacity: (1 - m * 3).clamp(0.0, 1.0),
-                child: const Icon(Icons.more_horiz, color: Colors.white),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: Colors.black.withValues(alpha: .25)),
+              // The ... dots stay pinned where the button was, fading out fast.
+              Positioned(
+                right: 0,
+                bottom: 0,
+                width: _h,
+                height: _h,
+                child: Opacity(
+                  opacity: (1 - m * 3).clamp(0.0, 1.0),
+                  child: const Icon(Icons.more_horiz, color: Colors.white),
+                ),
               ),
-            ),
-            // Items are laid out at full size and revealed as the glass grows.
-            OverflowBox(
-              alignment: Alignment.bottomRight,
-              minWidth: mw,
-              maxWidth: mw,
-              minHeight: mh,
-              maxHeight: mh,
-              child: Opacity(
-                opacity: ((m - .25) / .45).clamp(0.0, 1.0),
-                child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(
-                      sigmaX: (1 - sharp) * 7, sigmaY: (1 - sharp) * 7),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final item in widget.menuItems)
-                            SizedBox(
-                              height: _itemH,
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(14),
-                                // Item highlight shows briefly, then the menu
-                                // shrinks back into the ... button.
-                                onTap: () async {
-                                  await Future<void>.delayed(
-                                      const Duration(milliseconds: 160));
-                                  widget.onMenuItem?.call(item);
-                                  go(BarMode.detail);
-                                },
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                                    child: Text(item,
+              // Items are laid out at full size and revealed as the glass grows.
+              OverflowBox(
+                alignment: Alignment.bottomRight,
+                minWidth: mw,
+                maxWidth: mw,
+                minHeight: mh,
+                maxHeight: mh,
+                child: Opacity(
+                  opacity: ((m - .25) / .45).clamp(0.0, 1.0),
+                  child: ImageFiltered(
+                    imageFilter: ImageFilter.blur(
+                      sigmaX: (1 - sharp) * 7,
+                      sigmaY: (1 - sharp) * 7,
+                    ),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final item in widget.menuItems)
+                              SizedBox(
+                                height: _itemH,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(14),
+                                  // Item highlight shows briefly, then the menu
+                                  // shrinks back into the ... button.
+                                  onTap: () async {
+                                    await Future<void>.delayed(
+                                      const Duration(milliseconds: 160),
+                                    );
+                                    widget.onMenuItem?.call(item);
+                                    go(BarMode.detail);
+                                  },
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                      ),
+                                      child: Text(
+                                        item,
                                         maxLines: 1,
                                         style: const TextStyle(
-                                            color: Colors.white, fontSize: 15)),
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -336,10 +412,13 @@ class MorphBarState extends State<MorphBar>
 
   Widget _bar(double w, _Layout l, [double s = 1]) {
     final o = l.o;
-    final wide = w - _h - _gap;
-    final wr = w - l.wl - l.g1 - l.wm - l.g2;
-    final fill = Color.lerp(_blue, _purple, o['purple']!)!
-        .withValues(alpha: o['fill']! * (widget.ctaEnabled ? 1 : .35));
+    final wide = (w - _h - _gap).clamp(0.0, double.infinity);
+    final wr = (w - l.wl - l.g1 - l.wm - l.g2).clamp(0.0, double.infinity);
+    final fill = Color.lerp(
+      _blue,
+      _purple,
+      o['purple']!,
+    )!.withValues(alpha: o['fill']! * (widget.ctaEnabled ? 1 : .35));
 
     return LiquidGlassLayer(
       defaultAppearance: const LiquidGlassAppearance.ios27RegularDark(),
@@ -354,58 +433,79 @@ class MorphBarState extends State<MorphBar>
               w: l.wl,
               s: s,
               single: o['back']! > .5 || o['cancel']! > .5,
-              child: Stack(fit: StackFit.expand, children: [
-                _fade(o['cancel']!,
-                    _label(widget.secondaryLabel, widget.onSecondary)),
-                _fade(
-                  o['icons']!,
-                  OverflowBox(
-                    minWidth: wide,
-                    maxWidth: wide,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        // Demo mapping, point these at your own flows.
-                        _icon(Icons.arrow_upward, () => go(BarMode.share)),
-                        _icon(Icons.arrow_downward, () => go(BarMode.share)),
-                        _icon(Icons.show_chart, () => go(BarMode.addWallet)),
-                        _icon(Icons.qr_code_scanner, () => go(BarMode.addWallet)),
-                      ],
-                    ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _fade(
+                    o['cancel']!,
+                    _label(widget.secondaryLabel, widget.onSecondary),
                   ),
-                ),
-                _fade(o['back']!,
-                    _icon(Icons.arrow_back_ios_new,
-                        widget.onBack ?? () => go(BarMode.toolbar))),
-                _fade(
-                  o['field']!,
-                  OverflowBox(
-                    minWidth: wide,
-                    maxWidth: wide,
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 18),
-                      child: Row(children: [
-                        const Icon(Icons.search, color: Colors.white, size: 20),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: TextField(
-                            controller: _text,
-                            focusNode: _focus,
-                            onChanged: widget.onSearch,
-                            cursorColor: const Color(0xFF7D7DFF),
-                            style: const TextStyle(color: Colors.white, fontSize: 16),
-                            decoration: const InputDecoration.collapsed(
-                              hintText: 'Search tokens',
-                              hintStyle: TextStyle(color: Colors.white54),
-                            ),
+                  _fade(
+                    o['icons']!,
+                    OverflowBox(
+                      minWidth: wide,
+                      maxWidth: wide,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          // Demo mapping, point these at your own flows.
+                          _icon(Icons.arrow_upward, () => go(BarMode.share)),
+                          _icon(Icons.arrow_downward, () => go(BarMode.share)),
+                          _icon(Icons.show_chart, () => go(BarMode.addWallet)),
+                          _icon(
+                            Icons.qr_code_scanner,
+                            () => go(BarMode.addWallet),
                           ),
-                        ),
-                      ]),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ]),
+                  _fade(
+                    o['back']!,
+                    _icon(
+                      Icons.arrow_back_ios_new,
+                      widget.onBack ?? () => go(BarMode.toolbar),
+                    ),
+                  ),
+                  _fade(
+                    o['field']!,
+                    OverflowBox(
+                      minWidth: wide,
+                      maxWidth: wide,
+                      alignment: Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.search,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _text,
+                                focusNode: _focus,
+                                onChanged: widget.onSearch,
+                                cursorColor: const Color(0xFF7D7DFF),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                ),
+                                decoration: const InputDecoration.collapsed(
+                                  hintText: 'Search tokens',
+                                  hintStyle: TextStyle(color: Colors.white54),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
 
             // MIDDLE: Accelerate / 3 actions (grows out of the gap as a drop)
@@ -419,51 +519,83 @@ class MorphBarState extends State<MorphBar>
                 ax: lerpDouble(w, w / 2, o['icons3']!)!,
                 single: o['acc']! > .5,
                 color: Colors.white.withValues(alpha: .2 * o['mid']!),
-                child: Stack(fit: StackFit.expand, children: [
-                  _fade(
-                    o['acc']!,
-                    _label(widget.secondaryLabel,
-                        widget.onSecondary ?? () => go(BarMode.addWallet)),
-                  ),
-                  _fade(
-                    o['icons3']!,
-                    OverflowBox(
-                      minWidth: w - 2 * _h - 2 * _gap,
-                      maxWidth: w - 2 * _h - 2 * _gap,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _icon(Icons.arrow_upward, () {}),
-                          _icon(Icons.arrow_downward, () {}),
-                          _icon(Icons.show_chart, () {}),
-                        ],
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _fade(
+                      o['acc']!,
+                      _label(
+                        widget.secondaryLabel,
+                        widget.onSecondary ?? () => go(BarMode.addWallet),
                       ),
                     ),
-                  ),
-                ]),
+                    _fade(
+                      o['icons3']!,
+                      OverflowBox(
+                        minWidth: (w - 2 * _h - 2 * _gap).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
+                        maxWidth: (w - 2 * _h - 2 * _gap).clamp(
+                          0.0,
+                          double.infinity,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _icon(Icons.arrow_upward, () {}),
+                            _icon(Icons.arrow_downward, () {}),
+                            _icon(Icons.show_chart, () {}),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
 
             // RIGHT: search / X / more / Add Wallet / Share
-            if (wr > .5) _shape(
-              x: w - wr,
-              w: wr,
-              s: s,
-              ax: w,
-              single: true,
-              color: fill,
-              child: Stack(fit: StackFit.expand, children: [
-                _fade(o['search']!, _icon(Icons.search, () => go(BarMode.search))),
-                _fade(o['x']!, _icon(Icons.close, () {
-                  _text.clear();
-                  widget.onSearch?.call('');
-                  go(BarMode.toolbar);
-                })),
-                _fade(o['more']!, _icon(Icons.more_horiz, () => go(BarMode.menu))),
-                _fade(o['wallet']! * (widget.ctaEnabled ? 1 : .45),
-                    _label(widget.ctaLabel, widget.ctaEnabled ? widget.onAddWallet : null)),
-                _fade(o['share']!, _label(widget.shareLabel, widget.onShare)),
-              ]),
-            ),
+            if (wr > .5)
+              _shape(
+                x: w - wr,
+                w: wr,
+                s: s,
+                ax: w,
+                single: true,
+                color: fill,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _fade(
+                      o['search']!,
+                      _icon(Icons.search, () => go(BarMode.search)),
+                    ),
+                    _fade(
+                      o['x']!,
+                      _icon(Icons.close, () {
+                        _text.clear();
+                        widget.onSearch?.call('');
+                        go(BarMode.toolbar);
+                      }),
+                    ),
+                    _fade(
+                      o['more']!,
+                      _icon(Icons.more_horiz, () => go(BarMode.menu)),
+                    ),
+                    _fade(
+                      o['wallet']! * (widget.ctaEnabled ? 1 : .45),
+                      _label(
+                        widget.ctaLabel,
+                        widget.ctaEnabled ? widget.onAddWallet : null,
+                      ),
+                    ),
+                    _fade(
+                      o['share']!,
+                      _label(widget.shareLabel, widget.onShare),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -486,9 +618,12 @@ class MorphBarState extends State<MorphBar>
     child = s == 1
         ? inner
         : OverflowBox(
-      minWidth: w, maxWidth: w, minHeight: h0, maxHeight: h0,
-      child: Transform.scale(scale: s, child: inner),
-    );
+            minWidth: w,
+            maxWidth: w,
+            minHeight: h0,
+            maxHeight: h0,
+            child: Transform.scale(scale: s, child: inner),
+          );
     return Positioned(
       left: ax + (x - ax) * s,
       top: _h - _h * s / 2 - h / 2, // shrinks toward the bar's bottom line
@@ -497,7 +632,7 @@ class MorphBarState extends State<MorphBar>
       // Press: a single button swells ~9px, brightens and springs back with a
       // bounce (like the iOS Clock + button). Multi-icon pills swell slightly.
       child: LiquidStretch(
-        interactionScale: single ? 1 + 9 / h : 1.03,
+        interactionScale: single ? (h > 0 ? 1 + 9 / h : 1.03) : 1.03,
         child: LiquidGlass.grouped(
           shape: LiquidRoundedSuperellipse(borderRadius: h / 2),
           child: ColoredBox(
@@ -514,8 +649,9 @@ class MorphBarState extends State<MorphBar>
     child: Opacity(opacity: v, child: child),
   );
 
-  Widget _icon(IconData icon, VoidCallback onTap) =>
-      Center(child: _PressIcon(icon: icon, onTap: onTap));
+  Widget _icon(IconData icon, VoidCallback onTap) => Center(
+    child: _PressIcon(icon: icon, onTap: onTap),
+  );
 
   Widget _label(String text, VoidCallback? onTap) => GestureDetector(
     behavior: HitTestBehavior.opaque,
@@ -567,9 +703,16 @@ class _PressIconState extends State<_PressIcon> {
         builder: (_, t, __) => Icon(
           widget.icon,
           size: 24,
-          color: Color.lerp(Colors.white.withValues(alpha: .86), Colors.white, t),
+          color: Color.lerp(
+            Colors.white.withValues(alpha: .86),
+            Colors.white,
+            t,
+          ),
           shadows: [
-            Shadow(color: Colors.white.withValues(alpha: .75 * t), blurRadius: 12 * t),
+            Shadow(
+              color: Colors.white.withValues(alpha: .75 * t),
+              blurRadius: 12 * t,
+            ),
           ],
         ),
       ),

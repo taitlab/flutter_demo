@@ -32,11 +32,11 @@ class _AppState extends State<App> {
   // 统一注册入口：GetPage 只能选内置转场枚举，最接近 demoPushRoute 的是
   // rightToLeft；页面内部的 context.pushDemo 仍走完整的 demoPushRoute 动画。
   static GetPage route(String name, Widget Function() page) => GetPage(
-        name: name,
-        page: page,
-        transition: Transition.rightToLeft,
-        transitionDuration: const Duration(milliseconds: 550),
-      );
+    name: name,
+    page: page,
+    transition: Transition.rightToLeft,
+    transitionDuration: const Duration(milliseconds: 550),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +90,7 @@ class _AppState extends State<App> {
                         onMenuItem: _toast,
                         onAddWallet: () => _toast('Add Wallet tapped'),
                         onShare: () => _toast('Share tapped'),
-                        onSearch: (q) => (){},
+                        onSearch: (q) => () {},
                       ),
                     ),
                   ),

@@ -2,8 +2,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-
-
 /// DraggableDock 页面状态。
 enum DraggableDockStatus {
   /// A 完全展开，覆盖 B。
@@ -67,7 +65,10 @@ class DraggableDockController {
     for (final controller in _scrollControllers) {
       if (!controller.hasClients) continue;
       for (final position in controller.positions) {
-        if (identical(position.context.notificationContext, notification.context)) {
+        if (identical(
+          position.context.notificationContext,
+          notification.context,
+        )) {
           return true;
         }
       }
@@ -164,10 +165,10 @@ class DraggableDock extends StatefulWidget {
     this.pageAMaskColor = Colors.white,
     this.clipBehavior = Clip.hardEdge,
   }) : assert(dockHeight >= 0),
-        assert(topRadius >= 0),
-        assert(bScale > 0 && bScale <= 1),
-        assert(velocityThreshold >= 0),
-        assert(dismissDistance >= 0);
+       assert(topRadius >= 0),
+       assert(bScale > 0 && bScale <= 1),
+       assert(velocityThreshold >= 0),
+       assert(dismissDistance >= 0);
 
   /// 上层页面。
   final Widget pageA;
@@ -251,7 +252,8 @@ class DraggableDock extends StatefulWidget {
   State<DraggableDock> createState() => _DraggableDockState();
 }
 
-class _DraggableDockState extends State<DraggableDock> with TickerProviderStateMixin {
+class _DraggableDockState extends State<DraggableDock>
+    with TickerProviderStateMixin {
   // ============================================================
   // Layout
   // ============================================================
@@ -273,7 +275,8 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
   bool _dismissed = false;
 
   bool get _isBusy =>
-      _status == DraggableDockStatus.dismissing || _status == DraggableDockStatus.dismissed;
+      _status == DraggableDockStatus.dismissing ||
+      _status == DraggableDockStatus.dismissed;
 
   // ============================================================
   // Gesture
@@ -351,12 +354,15 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
   void initState() {
     super.initState();
 
-    _motionController = AnimationController(vsync: this, duration: widget.animationDuration)
-      ..addStatusListener(_handleMotionStatus);
+    _motionController = AnimationController(
+      vsync: this,
+      duration: widget.animationDuration,
+    )..addStatusListener(_handleMotionStatus);
 
-    _dismissController = AnimationController(vsync: this, duration: widget.dismissDuration)
-      ..addListener(_handleDismissTick)
-      ..addStatusListener(_handleDismissStatus);
+    _dismissController =
+        AnimationController(vsync: this, duration: widget.dismissDuration)
+          ..addListener(_handleDismissTick)
+          ..addStatusListener(_handleDismissStatus);
 
     _attachController();
   }
@@ -435,7 +441,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
         _maxOffset = newMaxOffset;
         _offset = widget.initialDocked ? newMaxOffset : 0;
         _setStatus(
-          widget.initialDocked ? DraggableDockStatus.docked : DraggableDockStatus.expanded,
+          widget.initialDocked
+              ? DraggableDockStatus.docked
+              : DraggableDockStatus.expanded,
         );
         return;
       }
@@ -459,7 +467,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
       }
 
       if (_status != DraggableDockStatus.dragging) {
-        _setStatus(wasDocked ? DraggableDockStatus.docked : DraggableDockStatus.expanded);
+        _setStatus(
+          wasDocked ? DraggableDockStatus.docked : DraggableDockStatus.expanded,
+        );
       }
 
       if (mounted) setState(() {});
@@ -510,7 +520,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
     if ((_offset - target).abs() < 0.5) {
       _offset = target;
 
-      _setStatus(target == 0 ? DraggableDockStatus.expanded : DraggableDockStatus.docked);
+      _setStatus(
+        target == 0 ? DraggableDockStatus.expanded : DraggableDockStatus.docked,
+      );
 
       _dragStartedDocked = false;
 
@@ -540,7 +552,8 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
   // ============================================================
 
   bool _isVerticalForwardScroll(ScrollMetrics metrics) {
-    return metrics.axis == Axis.vertical && metrics.axisDirection == AxisDirection.down;
+    return metrics.axis == Axis.vertical &&
+        metrics.axisDirection == AxisDirection.down;
   }
 
   bool _isAtScrollTop(ScrollMetrics metrics) {
@@ -557,10 +570,14 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
   /// 底部边界不参与 Dock 接管。
 
   bool _isSameActiveScrollable(ScrollNotification notification) {
-    return _scrollHandoffActive && identical(notification.context, _activeScrollContext);
+    return _scrollHandoffActive &&
+        identical(notification.context, _activeScrollContext);
   }
 
-  void _beginScrollHandoff(ScrollNotification notification, {bool usesBouncing = false}) {
+  void _beginScrollHandoff(
+    ScrollNotification notification, {
+    bool usesBouncing = false,
+  }) {
     if (_isBusy || !_initialized || _scrollHandoffActive) return;
 
     ++_snapRequestId;
@@ -588,7 +605,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
 
       // 暂停当前 Scrollable 的滚动活动。
       _dockScrollHold?.cancel();
-      _dockScrollHold = _holdScrollableAt(_dockPointerLastPosition ?? _dockPointerDownPosition!);
+      _dockScrollHold = _holdScrollableAt(
+        _dockPointerLastPosition ?? _dockPointerDownPosition!,
+      );
     } else {
       _scrollHandoffUsesPointer = false;
     }
@@ -605,7 +624,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
       maxDragOffset += _containerHeight * 0.6;
     }
 
-    final nextOffset = (_scrollStartOffset + overscroll).clamp(0.0, maxDragOffset).toDouble();
+    final nextOffset = (_scrollStartOffset + overscroll)
+        .clamp(0.0, maxDragOffset)
+        .toDouble();
 
     if ((nextOffset - _offset).abs() < 0.1) return;
 
@@ -615,7 +636,8 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
   }
 
   void _handleClampingOverscroll(OverscrollNotification notification) {
-    if (!_isSameActiveScrollable(notification) || notification.dragDetails == null) {
+    if (!_isSameActiveScrollable(notification) ||
+        notification.dragDetails == null) {
       return;
     }
 
@@ -673,9 +695,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
 
     final shouldDismiss =
         widget.enableDismiss &&
-            _dragStartedDocked &&
-            (draggedDistance >= widget.dismissDistance ||
-                (draggedDistance > 0 && velocity > widget.velocityThreshold));
+        _dragStartedDocked &&
+        (draggedDistance >= widget.dismissDistance ||
+            (draggedDistance > 0 && velocity > widget.velocityThreshold));
 
     _clearScrollHandoff();
 
@@ -708,7 +730,10 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
   bool _onScrollNotification(ScrollNotification notification) {
     // dragAnywhere=false 的原有语义是只有手柄能拖动，
     // 因此不允许列表滚动接管 Dock。
-    if (!widget.dragAnywhere || !widget.dragAtScrollTop || _isBusy || !_initialized) {
+    if (!widget.dragAnywhere ||
+        !widget.dragAtScrollTop ||
+        _isBusy ||
+        !_initialized) {
       return false;
     }
 
@@ -716,7 +741,8 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
 
     // 横向 PageView 的通知不会被接管，左右翻页保持原生行为。
     // 纵向 PageView 和纵向列表仅在顶部继续下拉时参与接管。
-    if (!_isVerticalForwardScroll(metrics) || !(_isRegisteredScrollable(notification))) {
+    if (!_isVerticalForwardScroll(metrics) ||
+        !(_isRegisteredScrollable(notification))) {
       return false;
     }
 
@@ -738,7 +764,8 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
 
     // ClampingScrollPhysics：只接管列表顶部继续下拉产生的剩余距离。
     if (notification is OverscrollNotification) {
-      final pullingPastTop = notification.overscroll < 0 && _isAtScrollTop(metrics);
+      final pullingPastTop =
+          notification.overscroll < 0 && _isAtScrollTop(metrics);
 
       if (notification.dragDetails == null || !pullingPastTop) {
         return false;
@@ -812,7 +839,7 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
 
       final shouldDismiss =
           draggedDistance >= widget.dismissDistance ||
-              (draggedDistance > 0 && velocity > widget.velocityThreshold);
+          (draggedDistance > 0 && velocity > widget.velocityThreshold);
 
       if (shouldDismiss) {
         dismiss();
@@ -932,7 +959,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
       animation: _motionController,
       builder: (context, child) {
         if (_motionController.isAnimating) {
-          _offset = _motionStart + (_motionEnd - _motionStart) * _motionController.value;
+          _offset =
+              _motionStart +
+              (_motionEnd - _motionStart) * _motionController.value;
         }
 
         return LayoutBuilder(
@@ -966,7 +995,9 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
               return SizedBox.expand(child: widget.pageB);
             }
 
-            final progress = maxOffset <= 0 ? 0.0 : (currentOffset / maxOffset).clamp(0.0, 1.0);
+            final progress = maxOffset <= 0
+                ? 0.0
+                : (currentOffset / maxOffset).clamp(0.0, 1.0);
 
             final radius = widget.topRadius * progress;
 
@@ -1036,8 +1067,6 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
       child: child,
     );
 
-
-
     if (!widget.dragAnywhere) {
       return Stack(
         children: [
@@ -1071,12 +1100,14 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
       behavior: HitTestBehavior.translucent,
       gestures: isDocked || _dockPointerDragActive
           ? <Type, GestureRecognizerFactory>{
-        _DockAxisLockGestureRecognizer:
-        GestureRecognizerFactoryWithHandlers<_DockAxisLockGestureRecognizer>(
-              () => _DockAxisLockGestureRecognizer(debugOwner: this),
-              (instance) {},
-        ),
-      }
+              _DockAxisLockGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<
+                    _DockAxisLockGestureRecognizer
+                  >(
+                    () => _DockAxisLockGestureRecognizer(debugOwner: this),
+                    (instance) {},
+                  ),
+            }
           : <Type, GestureRecognizerFactory>{},
       child: Listener(
         behavior: HitTestBehavior.translucent,
@@ -1096,7 +1127,10 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
   }
 
   bool get _isDockedForGesture =>
-      _initialized && _maxOffset > 0 && (_offset - _maxOffset).abs() < 1.0 && !_isBusy;
+      _initialized &&
+      _maxOffset > 0 &&
+      (_offset - _maxOffset).abs() < 1.0 &&
+      !_isBusy;
 
   void _handleDockPointerDown(PointerDownEvent event) {
     if (_isBusy || !_initialized || _dockPointer != null) {
@@ -1274,7 +1308,8 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
     final wasDockDrag = _dockPointerDragActive;
 
     if (wasDockDrag) {
-      final velocity = _dockVelocityTracker?.getVelocity().pixelsPerSecond.dy ?? 0;
+      final velocity =
+          _dockVelocityTracker?.getVelocity().pixelsPerSecond.dy ?? 0;
 
       if (wasPointerHandoff) {
         _clearScrollHandoff();
@@ -1340,7 +1375,8 @@ class _DraggableDockState extends State<DraggableDock> with TickerProviderStateM
       onVerticalDragStart: widget.dragAnywhere ? null : _onDragStart,
       onVerticalDragUpdate: widget.dragAnywhere ? null : _onDragUpdate,
       onVerticalDragEnd: widget.dragAnywhere ? null : _onDragEnd,
-      child: widget.dragHandleBuilder?.call(context) ?? const _DefaultDockHandle(),
+      child:
+          widget.dragHandleBuilder?.call(context) ?? const _DefaultDockHandle(),
     );
   }
 }
@@ -1383,7 +1419,9 @@ class _DockAxisLockGestureRecognizer extends OneSequenceGestureRecognizer {
 
           resolvePointer(
             pointer,
-            isVertical ? GestureDisposition.accepted : GestureDisposition.rejected,
+            isVertical
+                ? GestureDisposition.accepted
+                : GestureDisposition.rejected,
           );
         }
       }

@@ -23,8 +23,7 @@ class HomePage extends GetView<DragController> {
   Widget build(BuildContext context) {
     Get.put(DragController());
     
-    return Scaffold(
-      body: DraggableDock(
+    return  DraggableDock(
         controller: controller.dockController,
         dockHeight: 70,
         initialDocked: false,
@@ -43,7 +42,7 @@ class HomePage extends GetView<DragController> {
           onPick: (i) => controller.dockController.expand(),
           onDone: () => controller.dockController.expand(),
         ),
-      ),
+
     );
   }
 }

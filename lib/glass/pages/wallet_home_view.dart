@@ -8,9 +8,12 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../widgets/capsule_glass.dart';
 import '../widgets/top_glass.dart';
+import 'drag/dock_nested_scroll_registration.dart';
+import 'drag/drag_controller.dart';
 import 'lab/lab_shared.dart';
 import 'tab_effect_bar_view.dart';
 import 'tab_effect_lab_view.dart';
@@ -33,6 +36,8 @@ class _WalletHomeViewState extends State<WalletHomeView>
     ..addListener(() => setState(() => _g = 0)); // 切 tab 时头部回平
   double _g = 0; // tab1 滚动进度，驱动 TopGlass 变玻璃/标题缩进胶囊
 
+  final dragCtr = Get.find<DragController>();
+
   void _onLabScroll(double g) {
     if (g != _g) setState(() => _g = g);
   }
@@ -45,95 +50,87 @@ class _WalletHomeViewState extends State<WalletHomeView>
 
   @override
   Widget build(BuildContext context) {
-    print("====dddd====");
-
-    return Text("===rrrr===",style: TextStyle(color: Colors.white, fontSize: 50),);
-
     final top = MediaQuery.paddingOf(context).top;
     final fs = lerpDouble(26, 15, _g)!;
-    return ColoredBox(
-      color: labBg,
-      // 无 onRefresh/onLoad：只做 NestedScrollView 滚动整合。TopGlass 和
-      // TabBar 都是 pinned sliver，本身不参与滚动、不会折叠；下拉手势落在
-      // 这两个 header sliver 上不会产生滚动通知，幕布跟手只由 body 里
-      // TabBarView 的 OverscrollNotification 喂给 WalletRevealShell。
-      child: EasyRefresh.nested(
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          // 背景渐变直接挂在 TopGlass 上，不再需要额外 Positioned +
-          // IgnorePointer 覆盖层（pinned sliver 本就不与 body 争夺点击）。
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _PinnedSliver(
-              top + 59, // TopGlass: top + 8 + 51
-              TopGlass(
-                layout: TopLayout(
-                  key: 'wallets',
-                  left: HeaderIcon(
-                    icon: Icons.arrow_back_ios_new,
-                    // 返回位即幕布入口：下拉打开 Manage Wallet。
-                    onTap: widget.onOpen,
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.axis == Axis.vertical) {
+          _onLabScroll((n.metrics.pixels / 40).clamp(0.0, 1.0));
+        }
+        return false; // keep it flowing to WalletRevealShell's curtain listener
+      },
+      child: Scaffold(
+        body: EasyRefresh.nested(
+          scrollController: dragCtr.nestedScrollController,
+          onRefresh: null,
+          header: null,
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            // 背景渐变直接挂在 TopGlass 上，不再需要额外 Positioned +
+            // IgnorePointer 覆盖层（pinned sliver 本就不与 body 争夺点击）。
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PinnedSliver(
+                top + 59, // TopGlass: top + 8 + 51
+                TopGlass(
+                  layout: TopLayout(
+                    key: 'wallets',
+                    left: HeaderIcon(
+                      icon: Icons.arrow_back_ios_new,
+                      // 返回位即幕布入口：下拉打开 Manage Wallet。
+                      onTap: widget.onOpen,
+                    ),
+                    right: GestureDetector(
+                      onTap: widget.onOpen,
+                      child: const _Pill(text: 'Manage Wallet'),
+                    ),
+                    rightWidth: 118,
                   ),
-                  right: GestureDetector(
-                    onTap: widget.onOpen,
-                    child: const _Pill(text: 'Manage Wallet'),
+                  glass: _g,
+                  title: Text(
+                    'Wallets',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: fs,
+                    ),
                   ),
-                  rightWidth: 118,
-                ),
-                glass: _g,
-                title: Text(
-                  'Wallets',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: fs,
-                  ),
-                ),
-                titleGlass: _g,
-                background: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [labBg, labBg.withValues(alpha: 0)],
+                  titleGlass: _g,
+                  background: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [labBg, labBg.withValues(alpha: 0)],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          SliverPersistentHeader(
-            pinned: true,
-            delegate: _PinnedSliver(
-              46, // TabBar 无 icon 时的默认高度
-              TabBar(
-                controller: _tabs,
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.white54,
-                indicatorColor: kBlue,
-                tabs: const [
-                  Tab(text: 'glass动画'),
-                  Tab(text: 'bar动画'),
-                ],
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _PinnedSliver(
+                46, // TabBar 无 icon 时的默认高度
+                TabBar(
+                  controller: _tabs,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.white54,
+                  indicatorColor: kBlue,
+                  tabs: const [
+                    Tab(text: 'glass动画'),
+                    Tab(text: 'bar动画'),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
-        body: TabBarView(
-          controller: _tabs,
-          children: [
-            // Only tab1's list drives TopGlass; wrapping just this child (not
-            // the whole TabBarView) avoids picking up tab2's scroll too.
-            NotificationListener<ScrollNotification>(
-              onNotification: (n) {
-                if (n.metrics.axis == Axis.vertical) {
-                  _onLabScroll((n.metrics.pixels / 40).clamp(0.0, 1.0));
-                }
-                return false; // keep it flowing to WalletRevealShell's curtain listener
-              },
-              child: const TabEffectLabView(),
-            ),
-            const TabEffectBarView(),
           ],
+          body: DockNestedScrollRegistration(
+            dockController: dragCtr.dockController,
+            child: TabBarView(
+              controller: _tabs,
+              children: [TabEffectLabView(), const TabEffectBarView()],
+            ),
+          ),
         ),
       ),
     );
