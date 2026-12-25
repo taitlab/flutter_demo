@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/morph_bar.dart';
 import 'confirm_send_page.dart';
-import 'lab_routes.dart';
+import 'glass_routes.dart';
 import 'lab_shared.dart';
 
 class FailedPage extends StatelessWidget {

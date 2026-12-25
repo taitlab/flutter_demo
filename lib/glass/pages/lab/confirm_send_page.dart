@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../widgets/morph_bar.dart';
 import '../../widgets/slide_to_confirm.dart';
-import 'lab_routes.dart';
+import 'glass_routes.dart';
 import 'lab_shared.dart';
 import 'success_page.dart';
 

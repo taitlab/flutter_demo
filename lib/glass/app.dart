@@ -15,7 +15,7 @@ import 'pages/lab/confirm_send_page.dart';
 import 'pages/lab/failed_page.dart';
 import 'pages/lab/receipt_page.dart';
 import 'pages/lab/success_page.dart';
-import 'pages/demo_page.dart';
+import 'pages/home_page.dart';
 import 'widgets/morph_bar.dart';
 
 class App extends StatefulWidget {

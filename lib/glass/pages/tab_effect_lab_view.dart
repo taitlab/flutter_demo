@@ -8,7 +8,7 @@ import '../widgets/capsule_glass.dart';
 import '../widgets/show_glass_drawer.dart';
 import 'lab/confirm_send_page.dart';
 import 'lab/failed_page.dart';
-import 'lab/lab_routes.dart';
+import 'lab/glass_routes.dart';
 import 'lab/lab_shared.dart';
 
 /// The lab body without a Scaffold or header: scroll progress (used by the

@@ -108,7 +108,7 @@ class _WalletHomeViewState extends State<WalletHomeView>
               ),
             ),
             SliverPersistentHeader(
-              pinned: true,
+              pinned: false,
               delegate: _PinnedSliver(
                 46, // TabBar 无 icon 时的默认高度
                 TabBar(

@@ -134,7 +134,13 @@ class _GlassSheetState extends State<_GlassSheet>
                               ),
                             ),
                             const SizedBox(height: 12),
-                            Builder(builder: widget.builder),
+                            // 路由链上没有 Material，文字会继承 MaterialApp 的
+                            // 兜底样式（monospace + 黄色双下划线），补一层透明
+                            // Material 提供正常的 DefaultTextStyle。
+                            Material(
+                              type: MaterialType.transparency,
+                              child: Builder(builder: widget.builder),
+                            ),
                           ],
                         ),
                       ),

@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import '../../widgets/capsule_glass.dart';
 import '../../widgets/slide_to_confirm.dart';
 import '../../widgets/timer_button.dart';
-import 'lab_routes.dart';
+import 'glass_routes.dart';
 import 'receipt_page.dart';
 
 class SuccessPage extends StatefulWidget {
