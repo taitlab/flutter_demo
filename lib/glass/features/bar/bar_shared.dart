@@ -1,8 +1,7 @@
-// Shared shell and card for the bar demo pages (pages/bar/*).
+// Shared shell and card for the bar demo pages (features/bar/*).
 
 import 'package:flutter/material.dart';
 
-import '../../widgets/morph_bar.dart';
 import 'morph_bar.dart';
 
 class BarPageShell extends StatelessWidget {

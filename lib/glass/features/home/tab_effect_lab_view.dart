@@ -4,12 +4,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../widgets/capsule_glass.dart';
-import '../widgets/show_glass_drawer.dart';
-import 'lab/confirm_send_page.dart';
-import 'lab/failed_page.dart';
-import 'lab/glass_routes.dart';
-import 'lab/lab_shared.dart';
+import '../../shared/capsule_glass.dart';
+import '../../shared/show_glass_drawer.dart';
+import '../lab/confirm_send_page.dart';
+import '../lab/failed_page.dart';
+import '../../shared/glass_routes.dart';
+import '../../shared/glass_shared.dart';
 
 /// The lab body without a Scaffold or header: scroll progress (used by the
 /// host's TopGlass) is no longer tracked here — the wallet home view wraps
@@ -24,19 +24,19 @@ class TabEffectLabView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 60),
       children: [
-        LabCard(
+        GlassCard(
           icon: Icons.swipe_right_alt,
           title: 'Slide to confirm → Success',
           sub: 'Slide the knob: glass knob, Hero morph into the check circle, confetti, timer button and GrowRoute into a receipt',
           onTap: () => context.pushDemo(const ConfirmSendPage()),
         ),
-        LabCard(
+        GlassCard(
           icon: Icons.error_outline,
           title: 'Transaction failed · Cancel / Confirm',
           sub: 'BarMode.choice: two half-width actions, no back button',
           onTap: () => context.pushDemo(const FailedPage()),
         ),
-        LabCard(
+        GlassCard(
           icon: Icons.vertical_align_bottom,
           title: 'Bottom drawer',
           sub: 'showGlassDrawer: slides up with a spring, inset glass when partly open, opaque and edge-anchored at full height. Drag it.',
@@ -60,7 +60,7 @@ Future<void> _openDrawer(BuildContext context) async {
     context,
     builder: (_) => const _ReceiveSheet(),
   );
-  if (copied == true && context.mounted) labToast(context, 'Address copied');
+  if (copied == true && context.mounted) glassToast(context, 'Address copied');
 }
 
 // ---------------------------------------------------------------------------

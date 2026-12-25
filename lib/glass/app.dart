@@ -1,22 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'pages/bar/add_wallet_page.dart';
-import 'pages/bar/back_page.dart';
-import 'pages/bar/choice_page.dart';
-import 'pages/bar/detail_page.dart';
-import 'pages/bar/menu_page.dart';
-import 'pages/bar/morph_bar.dart';
-import 'pages/bar/search_page.dart';
-import 'pages/bar/share_page.dart';
-import 'pages/bar/slider_page.dart';
-import 'pages/bar/toolbar_page.dart';
-import 'pages/lab/confirm_send_page.dart';
-import 'pages/lab/failed_page.dart';
-import 'pages/lab/receipt_page.dart';
-import 'pages/lab/success_page.dart';
-import 'pages/home_page.dart';
-import 'widgets/morph_bar.dart';
+import 'features/bar/add_wallet_page.dart';
+import 'features/bar/back_page.dart';
+import 'features/bar/choice_page.dart';
+import 'features/bar/detail_page.dart';
+import 'features/bar/menu_page.dart';
+import 'features/bar/search_page.dart';
+import 'features/bar/share_page.dart';
+import 'features/bar/slider_page.dart';
+import 'features/bar/toolbar_page.dart';
+import 'features/lab/confirm_send_page.dart';
+import 'features/lab/failed_page.dart';
+import 'features/lab/receipt_page.dart';
+import 'features/lab/success_page.dart';
+import 'features/home/home_page.dart';
+import 'features/bar/morph_bar.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -86,7 +85,7 @@ class _AppState extends State<App> {
                     builder: (_) => Material(
                       type: MaterialType.transparency,
                       child: MorphBar(
-                        key: barKey, // pages/bar 页面进入时经 setBarMode 切形态
+                        key: barKey, // features/bar 页面进入时经 setBarMode 切形态
                         onMenuItem: _toast,
                         onAddWallet: () => _toast('Add Wallet tapped'),
                         onShare: () => _toast('Share tapped'),

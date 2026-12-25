@@ -9,7 +9,7 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'capsule_glass.dart';
+import '../../shared/capsule_glass.dart';
 
 class TimerButton extends StatefulWidget {
   const TimerButton({

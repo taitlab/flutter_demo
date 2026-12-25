@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/morph_bar.dart';
+import 'morph_bar.dart';
 import 'bar_shared.dart';
 
 class SliderPage extends StatelessWidget {
@@ -12,7 +12,10 @@ class SliderPage extends StatelessWidget {
       title: 'slider',
       subtitle: '滑动确认形态',
       children: [
-        BarCard(title: 'BarMode.slider', text: '进入页面时全局底部栏 go(BarMode.slider)。'),
+        BarCard(
+          title: 'BarMode.slider',
+          text: '进入页面时全局底部栏 go(BarMode.slider)。',
+        ),
       ],
     );
   }

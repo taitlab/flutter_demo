@@ -1,10 +1,10 @@
 // Bar-animation tab of the wallet reveal entry page: a list that jumps to the
-// pages/bar pages (registered in app.dart getPages) via Get.toNamed.
+// features/bar pages (registered in app.dart getPages) via Get.toNamed.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'lab/lab_shared.dart';
+import '../../shared/glass_shared.dart';
 
 class TabEffectBarView extends StatelessWidget {
   const TabEffectBarView({super.key});
@@ -22,15 +22,15 @@ class TabEffectBarView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 140),
-        children: [
-          for (final (route, title, icon) in _items)
-            LabCard(
-              icon: icon,
-              title: title,
-              sub: "Get.toNamed('$route')",
-              onTap: () => Get.toNamed(route),
-            ),
-        ],
-      );
+    padding: const EdgeInsets.fromLTRB(18, 16, 18, 140),
+    children: [
+      for (final (route, title, icon) in _items)
+        GlassCard(
+          icon: icon,
+          title: title,
+          sub: "Get.toNamed('$route')",
+          onTap: () => Get.toNamed(route),
+        ),
+    ],
+  );
 }

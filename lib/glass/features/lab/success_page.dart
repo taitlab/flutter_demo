@@ -1,4 +1,3 @@
-
 // ---------------------------------------------------------------------------
 // Success page: processing spinner -> check pops in, confetti, timer button.
 
@@ -7,10 +6,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../widgets/capsule_glass.dart';
-import '../../widgets/slide_to_confirm.dart';
-import '../../widgets/timer_button.dart';
-import 'glass_routes.dart';
+import '../../shared/capsule_glass.dart';
+import 'slide_to_confirm.dart';
+import 'timer_button.dart';
+import '../../shared/glass_routes.dart';
 import 'receipt_page.dart';
 
 class SuccessPage extends StatefulWidget {
@@ -44,8 +43,9 @@ class _SuccessPageState extends State<SuccessPage> {
 
   void _growToReceipt(Rect from) {
     if (!mounted) return;
-    Navigator.of(context)
-        .pushReplacement(GrowRoute<void>(from: from, builder: (_) => const ReceiptPage()));
+    Navigator.of(context).pushReplacement(
+      GrowRoute<void>(from: from, builder: (_) => const ReceiptPage()),
+    );
   }
 
   @override
@@ -56,60 +56,72 @@ class _SuccessPageState extends State<SuccessPage> {
     final circleY = top + 180 + 75;
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: Stack(children: [
-        Column(children: [
-          SizedBox(height: top + 180),
-          Center(
-            child:
-            ShowWhenSettled(child: SuccessCircle(processing: _processing, size: 150)),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              SizedBox(height: top + 180),
+              Center(
+                child: ShowWhenSettled(
+                  child: SuccessCircle(processing: _processing, size: 150),
+                ),
+              ),
+              const SizedBox(height: 26),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: Text(
+                  _processing ? 'Processing' : 'Success',
+                  key: ValueKey(_processing),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: Text(
+                    _processing ? 'Your transaction is on its way' : 'Your transaction has been submitted and it might take a few minutes to confirm on the network.',
+                    key: ValueKey(_processing),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white60,
+                      fontSize: 15,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 26),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: Text(_processing ? 'Processing' : 'Success',
-                key: ValueKey(_processing),
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 26, fontWeight: FontWeight.w700)),
-          ),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              child: Text(
-                _processing
-                    ? 'Your transaction is on its way'
-                    : 'Your transaction has been submitted and it might take a few minutes to confirm on the network.',
-                key: ValueKey(_processing),
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white60, fontSize: 15, height: 1.4),
+          if (_confetti)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: _ConfettiBurst(
+                  originY: circleY,
+                  onDone: () {
+                    if (mounted) setState(() => _confetti = false);
+                  },
+                ),
               ),
             ),
-          ),
-        ]),
-        if (_confetti)
-          Positioned.fill(
-            child: IgnorePointer(
-              child: _ConfettiBurst(
-                originY: circleY,
-                onDone: () {
-                  if (mounted) setState(() => _confetti = false);
-                },
+          if (!_processing)
+            Positioned(
+              left: 22,
+              right: 22,
+              bottom: 34,
+              child: TimerButton(
+                label: 'View details',
+                duration: const Duration(seconds: 4),
+                onComplete: _growToReceipt,
               ),
             ),
-          ),
-        if (!_processing)
-          Positioned(
-            left: 22,
-            right: 22,
-            bottom: 34,
-            child: TimerButton(
-              label: 'View details',
-              duration: const Duration(seconds: 4),
-              onComplete: _growToReceipt,
-            ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -124,12 +136,15 @@ class _ConfettiBurst extends StatefulWidget {
 
 class _ConfettiBurstState extends State<_ConfettiBurst>
     with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1200))
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) widget.onDone();
-    })
-    ..forward();
+  late final _c =
+      AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 1200),
+        )
+        ..addStatusListener((s) {
+          if (s == AnimationStatus.completed) widget.onDone();
+        })
+        ..forward();
 
   @override
   void dispose() {
@@ -139,12 +154,21 @@ class _ConfettiBurstState extends State<_ConfettiBurst>
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-      painter: _ConfettiPainter(_c, widget.originY),
-      child: const SizedBox.expand());
+    painter: _ConfettiPainter(_c, widget.originY),
+    child: const SizedBox.expand(),
+  );
 }
 
 class _Particle {
-  const _Particle(this.angle, this.speed, this.color, this.spin, this.w, this.h, this.delay);
+  const _Particle(
+    this.angle,
+    this.speed,
+    this.color,
+    this.spin,
+    this.w,
+    this.h,
+    this.delay,
+  );
   final double angle, speed, spin, w, h, delay;
   final Color color;
 }
@@ -157,12 +181,17 @@ class _ConfettiPainter extends CustomPainter {
   static final List<_Particle> _ps = () {
     final r = math.Random(11);
     const colors = [
-      kBlue, Color(0xFF5A10F5), Color(0xFF7D7DFF), Colors.white,
-      Color(0xFFFFD166), Color(0xFF3D3DF5), Color(0xFFFF6B9A),
+      kBlue,
+      Color(0xFF5A10F5),
+      Color(0xFF7D7DFF),
+      Colors.white,
+      Color(0xFFFFD166),
+      Color(0xFF3D3DF5),
+      Color(0xFFFF6B9A),
     ];
     return List.generate(
       52,
-          (i) => _Particle(
+      (i) => _Particle(
         -math.pi / 2 + (r.nextDouble() - .5) * math.pi * 1.7,
         240 + r.nextDouble() * 460,
         colors[i % colors.length],

@@ -11,7 +11,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
-import 'capsule_glass.dart';
+import '../../shared/capsule_glass.dart';
 
 // Both the track and the success circle are stadiums, so the Hero flight only
 // has to animate the rect: a capsule becomes a circle on its own.

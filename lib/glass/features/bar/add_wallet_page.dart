@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/morph_bar.dart';
+import 'morph_bar.dart';
 import 'bar_shared.dart';
 
 class AddWalletPage extends StatelessWidget {
@@ -12,7 +12,10 @@ class AddWalletPage extends StatelessWidget {
       title: 'addWallet',
       subtitle: '添加钱包形态',
       children: [
-        BarCard(title: 'BarMode.addWallet', text: '进入页面时全局底部栏 go(BarMode.addWallet)。'),
+        BarCard(
+          title: 'BarMode.addWallet',
+          text: '进入页面时全局底部栏 go(BarMode.addWallet)。',
+        ),
       ],
     );
   }

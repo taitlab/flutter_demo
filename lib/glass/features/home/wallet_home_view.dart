@@ -10,11 +10,11 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../widgets/capsule_glass.dart';
-import '../widgets/top_glass.dart';
-import 'drag/dock_nested_scroll_registration.dart';
-import 'drag/drag_controller.dart';
-import 'lab/lab_shared.dart';
+import '../../shared/capsule_glass.dart';
+import '../../shared/top_glass.dart';
+import '../dock/dock_nested_scroll_registration.dart';
+import '../dock/drag_controller.dart';
+import '../../shared/glass_shared.dart';
 import 'tab_effect_bar_view.dart';
 import 'tab_effect_lab_view.dart';
 
@@ -100,7 +100,7 @@ class _WalletHomeViewState extends State<WalletHomeView>
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [labBg, labBg.withValues(alpha: 0)],
+                        colors: [glassBg, glassBg.withValues(alpha: 0)],
                       ),
                     ),
                   ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/morph_bar.dart';
+import 'morph_bar.dart';
 import 'bar_shared.dart';
 
 class SearchPage extends StatelessWidget {
@@ -12,7 +12,10 @@ class SearchPage extends StatelessWidget {
       title: 'search',
       subtitle: '搜索形态，自动聚焦弹键盘',
       children: [
-        BarCard(title: 'BarMode.search', text: '进入页面时全局底部栏 go(BarMode.search)。'),
+        BarCard(
+          title: 'BarMode.search',
+          text: '进入页面时全局底部栏 go(BarMode.search)。',
+        ),
       ],
     );
   }

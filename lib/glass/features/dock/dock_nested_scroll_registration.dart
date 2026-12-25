@@ -48,9 +48,7 @@ class _DockNestedScrollRegistrationState
     if (identical(controller, _registeredController)) return;
 
     if (_registeredController != null) {
-      widget.dockController.unregisterScrollController(
-        _registeredController!,
-      );
+      widget.dockController.unregisterScrollController(_registeredController!);
     }
 
     _registeredController = controller;
@@ -63,9 +61,7 @@ class _DockNestedScrollRegistrationState
   @override
   void dispose() {
     if (_registeredController != null) {
-      widget.dockController.unregisterScrollController(
-        _registeredController!,
-      );
+      widget.dockController.unregisterScrollController(_registeredController!);
     }
     super.dispose();
   }

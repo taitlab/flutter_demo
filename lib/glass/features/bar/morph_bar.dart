@@ -749,3 +749,22 @@ class _PressGlowState extends State<_PressGlow> {
     ),
   );
 }
+
+// ---------------------------------------------------------------------------
+// Global handle (merged from the old pages/bar/morph_bar.dart)
+//
+// The app.dart global MorphBar (built in GetMaterialApp.builder, outside the
+// Navigator) is reached through this key. Bar pages declare a BarMode on
+// their shell; entering a page morphs the bar to that mode.
+
+/// The app.dart global MorphBar must be created with this key, otherwise
+/// [setBarMode] silently does nothing.
+final barKey = GlobalKey<MorphBarState>();
+
+/// Switch the global bar to [mode] after the current build frame, so the
+/// morph animation starts from a settled state.
+void setBarMode(BarMode mode) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    barKey.currentState?.go(mode);
+  });
+}

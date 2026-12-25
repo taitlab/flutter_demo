@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../widgets/morph_bar.dart';
+import 'morph_bar.dart';
 import 'bar_shared.dart';
 
 class SharePage extends StatelessWidget {
