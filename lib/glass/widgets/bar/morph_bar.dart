@@ -12,6 +12,7 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 /// slider: back + an empty glass track; lay SlideToConfirm (clear track) over
 /// the right shape so Send / Confirm morph into the slider instead of it
 /// sliding in with the page.
+/// none: nothing at all — the bar fades out (no glass, no buttons, no taps).
 enum BarMode {
   toolbar,
   addWallet,
@@ -22,6 +23,7 @@ enum BarMode {
   back,
   choice,
   slider,
+  none,
 }
 
 const _h = 51.0; // bar height (Figma)
@@ -59,6 +61,9 @@ _Layout _layoutFor(BarMode m, double w) {
   final wide = (w - _h - _gap).clamp(0.0, double.infinity);
   final half = ((w - _h - 2 * _gap) / 2).clamp(0.0, double.infinity);
   switch (m) {
+    case BarMode.none:
+      // Zero widths plus barv = 0: the whole pill fades away and ignores taps.
+      return _Layout(0, 0, 0, 0, on({'barv': 0}));
     case BarMode.toolbar:
       return _Layout(wide, 0, _gap, 0, on({'icons': 1, 'search': 1}));
     case BarMode.addWallet:
@@ -153,7 +158,7 @@ class MorphBar extends StatefulWidget {
     this.secondaryLabel = 'Cancel',
     this.primaryEnabled = true,
     this.secondaryEnabled = true,
-    this.initialMode = BarMode.toolbar,
+    this.initialMode = BarMode.none,
   });
 
   /// Bottom-bar back (there is no back button at the top of any page).

@@ -192,7 +192,8 @@ class _AppState extends State<App> {
                     builder: (_) => Material(
                       type: MaterialType.transparency,
                       child: MorphBar(
-                        key: barKey, // 页面经 configureBar/configure 配置
+                        key: barKey,
+                        initialMode: BarMode.none,
                       ),
                     ),
                   ),
