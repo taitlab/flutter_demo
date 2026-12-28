@@ -70,6 +70,11 @@ class _AppState extends State<App> {
         useMaterial3: true,
       ),
       initialRoute: '/wallet_home',
+      // 返回上一页时恢复该页的底栏配置：上一页 controller 未销毁，
+      // onInit 不会重跑，需用返回后的路由名重放最后记录的 configureBar。
+      routingCallback: (routing) {
+        if (routing?.isBack == true) restoreBarFor(routing!.current);
+      },
       getPages: [
         route(
           '/wallet_home',
@@ -188,9 +193,6 @@ class _AppState extends State<App> {
                       type: MaterialType.transparency,
                       child: MorphBar(
                         key: barKey, // 页面经 configureBar/configure 配置
-                        onMenuItem: _toast,
-                        onPrimary: () => _toast('Primary tapped'),
-                        onSearch: (q) => () {},
                       ),
                     ),
                   ),
@@ -201,9 +203,5 @@ class _AppState extends State<App> {
         );
       },
     );
-  }
-
-  void _toast(String m){
-    Get.bottomSheet(ListTile(title: Text('Test'),));
   }
 }

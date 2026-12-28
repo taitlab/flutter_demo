@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../widgets/bar/morph_bar.dart';
 import '../../widgets/dock/drag_controller.dart';
 
 class HomeController extends GetxController {
@@ -19,5 +20,7 @@ class HomeController extends GetxController {
     // Registered with the route; DragController rides along and is cleaned up
     // when this route pops (same lifecycle as the old inline Get.put).
     Get.put(DragController());
+    // Home 的底栏形态；返回首页时由 restoreBarFor('/wallet_home') 重放。
+    configureBar(to: BarMode.toolbar);
   }
 }

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 /// back: back button only (forms, lists, and the Confirmation page, where
@@ -144,16 +145,12 @@ class MorphBar extends StatefulWidget {
     this.mini,
     this.onBack,
     this.onSearch,
-    this.menuItems = const [
-      'View On Explorer',
-      'Add Tag',
-      'Export Address Private Key',
-    ],
+    this.menuItems = const [],
     this.onMenuItem,
     this.onPrimary,
     this.onSecondary,
-    this.primaryLabel = 'Add Wallet',
-    this.secondaryLabel = 'Accelerate',
+    this.primaryLabel = 'Confirm',
+    this.secondaryLabel = 'Cancel',
     this.primaryEnabled = true,
     this.secondaryEnabled = true,
     this.initialMode = BarMode.toolbar,
@@ -237,8 +234,7 @@ class MorphBarState extends State<MorphBar>
     bool? primaryEnabled,
     bool? secondaryEnabled,
   }) {
-    // A param counts as changed only when provided (non-null) and different.
-    bool differs(Object? next, Object? cur) => next != null && next != cur;
+    bool differs(Object? next, Object? cur) => next != cur;
     final changed =
         differs(onBack, _onBack) ||
         differs(onSearch, _onSearch) ||
@@ -252,47 +248,19 @@ class MorphBarState extends State<MorphBar>
         differs(secondaryEnabled, _secondaryEnabled);
     if (changed) {
       setState(() {
-        _onBack = onBack ?? _onBack;
-        _onSearch = onSearch ?? _onSearch;
-        _menuItems = menuItems ?? _menuItems;
-        _onMenuItem = onMenuItem ?? _onMenuItem;
-        _onPrimary = onPrimary ?? _onPrimary;
-        _onSecondary = onSecondary ?? _onSecondary;
+        _onBack = onBack;
+        _onSearch = onSearch;
+        _menuItems = menuItems ?? [];
+        _onMenuItem = onMenuItem;
+        _onPrimary = onPrimary;
+        _onSecondary = onSecondary;
         _primaryLabel = primaryLabel ?? _primaryLabel;
         _secondaryLabel = secondaryLabel ?? _secondaryLabel;
-        _primaryEnabled = primaryEnabled ?? _primaryEnabled;
-        _secondaryEnabled = secondaryEnabled ?? _secondaryEnabled;
+        _primaryEnabled = primaryEnabled ?? false;
+        _secondaryEnabled = secondaryEnabled ?? false;
       });
     }
     if (to != null) go(to);
-  }
-
-  @override
-  void didUpdateWidget(MorphBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // Keep the imperative mirrors in sync when the parent passes new values.
-    if (oldWidget.onPrimary != widget.onPrimary) _onPrimary = widget.onPrimary;
-    if (oldWidget.onSearch != widget.onSearch) _onSearch = widget.onSearch;
-    if (oldWidget.menuItems != widget.menuItems) _menuItems = widget.menuItems;
-    if (oldWidget.onMenuItem != widget.onMenuItem) {
-      _onMenuItem = widget.onMenuItem;
-    }
-    if (oldWidget.onBack != widget.onBack) _onBack = widget.onBack;
-    if (oldWidget.onSecondary != widget.onSecondary) {
-      _onSecondary = widget.onSecondary;
-    }
-    if (oldWidget.primaryLabel != widget.primaryLabel) {
-      _primaryLabel = widget.primaryLabel;
-    }
-    if (oldWidget.secondaryLabel != widget.secondaryLabel) {
-      _secondaryLabel = widget.secondaryLabel;
-    }
-    if (oldWidget.primaryEnabled != widget.primaryEnabled) {
-      _primaryEnabled = widget.primaryEnabled;
-    }
-    if (oldWidget.secondaryEnabled != widget.secondaryEnabled) {
-      _secondaryEnabled = widget.secondaryEnabled;
-    }
   }
 
   void go(BarMode m) {
@@ -787,7 +755,7 @@ class _PressIconState extends State<_PressIcon> {
         tween: Tween(end: _down ? 1 : 0),
         // Instant on press, eases back on release.
         duration: Duration(milliseconds: _down ? 0 : 300),
-        builder: (_, t, __) => Icon(
+        builder: (_, t, _) => Icon(
           widget.icon,
           size: 24,
           color: Color.lerp(
@@ -849,6 +817,11 @@ class _PressGlowState extends State<_PressGlow> {
 /// [configureBar] silently does nothing.
 final barKey = GlobalKey<MorphBarState>();
 
+/// Latest bar config declared by each page route, keyed by route name. When a
+/// pushed page pops, the page underneath keeps its controller alive, so its
+/// onInit does not run again — [restoreBarFor] replays its stored config.
+final Map<String, void Function()> _barConfigsByRoute = {};
+
 /// Configure the global bar after the current build frame. It wraps
 /// [MorphBarState.configure] in a post-frame callback, so it is safe to call
 /// from build() and from frequent UI updates (e.g. toggling primaryEnabled /
@@ -867,6 +840,23 @@ void configureBar({
   bool? primaryEnabled,
   bool? secondaryEnabled,
 }) {
+  // Remember this page's latest bar config so returning to it can restore it.
+  final route = Get.currentRoute;
+  if (route.isNotEmpty) {
+    _barConfigsByRoute[route] = () => configureBar(
+      to: to,
+      onPrimary: onPrimary,
+      onSearch: onSearch,
+      menuItems: menuItems,
+      onMenuItem: onMenuItem,
+      onBack: onBack,
+      onSecondary: onSecondary,
+      primaryLabel: primaryLabel,
+      secondaryLabel: secondaryLabel,
+      primaryEnabled: primaryEnabled,
+      secondaryEnabled: secondaryEnabled,
+    );
+  }
   WidgetsBinding.instance.addPostFrameCallback((_) {
     barKey.currentState?.configure(
       to: to,
@@ -883,3 +873,7 @@ void configureBar({
     );
   });
 }
+
+/// Re-apply the bar config last declared by the page on [route]. Called from
+/// GetMaterialApp.routingCallback when returning (isBack) to that route.
+void restoreBarFor(String route) => _barConfigsByRoute[route]?.call();
