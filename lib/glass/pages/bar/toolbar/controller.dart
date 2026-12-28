@@ -1,3 +1,11 @@
 import 'package:get/get.dart';
 
-class ToolbarController extends GetxController {}
+import '../../../widgets/bar/morph_bar.dart';
+
+class ToolbarController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    configureBar(to: BarMode.toolbar);
+  }
+}

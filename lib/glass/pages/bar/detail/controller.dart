@@ -1,3 +1,11 @@
 import 'package:get/get.dart';
 
-class DetailController extends GetxController {}
+import '../../../widgets/bar/morph_bar.dart';
+
+class DetailController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    configureBar(to: BarMode.detail);
+  }
+}

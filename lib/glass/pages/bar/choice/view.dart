@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
 import '../../../widgets/bar/bar_shared.dart';
 
 import 'package:get/get.dart';
@@ -12,7 +11,6 @@ class ChoicePage extends GetView<ChoiceController> {
   @override
   Widget build(BuildContext context) {
     return const BarPageShell(
-      mode: BarMode.choice,
       title: 'choice',
       subtitle: '双按钮选择形态',
       children: [

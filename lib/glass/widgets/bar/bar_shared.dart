@@ -2,27 +2,20 @@
 
 import 'package:flutter/material.dart';
 
-import 'morph_bar.dart';
-
 class BarPageShell extends StatelessWidget {
   final String title;
   final String subtitle;
   final List<Widget> children;
-
-  /// 进入该页面时，全局底部 MorphBar 切到的形态（setBarMode → go）。
-  final BarMode mode;
 
   const BarPageShell({
     super.key,
     required this.title,
     required this.subtitle,
     required this.children,
-    this.mode = BarMode.toolbar,
   });
 
   @override
   Widget build(BuildContext context) {
-    setBarMode(mode); // post-frame 执行，重复同值时 go 内部直接忽略
     return Scaffold(
       body: SafeArea(
         child: ListView(

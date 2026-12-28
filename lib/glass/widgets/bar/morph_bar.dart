@@ -224,10 +224,6 @@ class MorphBarState extends State<MorphBar>
   late bool _primaryEnabled = widget.primaryEnabled;
   late bool _secondaryEnabled = widget.secondaryEnabled;
 
-  /// Reconfigure the bar at runtime. Every argument is optional: pass only the
-  /// ones you want to change, the rest keep their current value. Mirror fields
-  /// rebuild only when a provided value actually differs; `to` morphs the bar
-  /// into a new [BarMode] (go() dedups when it is already there).
   void configure({
     BarMode? to,
     VoidCallback? onPrimary,
@@ -845,17 +841,45 @@ class _PressGlowState extends State<_PressGlow> {
 // Global handle (merged from the old pages/bar/morph_bar.dart)
 //
 // The app.dart global MorphBar (built in GetMaterialApp.builder, outside the
-// Navigator) is reached through this key. Bar pages declare a BarMode on
-// their shell; entering a page morphs the bar to that mode.
+// Navigator) is reached through this key. Bar pages configure it from their
+// controller's onInit via [configureBar]; entering a page morphs the bar to
+// that page's mode.
 
 /// The app.dart global MorphBar must be created with this key, otherwise
-/// [setBarMode] silently does nothing.
+/// [configureBar] silently does nothing.
 final barKey = GlobalKey<MorphBarState>();
 
-/// Switch the global bar to [mode] after the current build frame, so the
-/// morph animation starts from a settled state.
-void setBarMode(BarMode mode) {
+/// Configure the global bar after the current build frame. It wraps
+/// [MorphBarState.configure] in a post-frame callback, so it is safe to call
+/// from build() and from frequent UI updates (e.g. toggling primaryEnabled /
+/// secondaryEnabled as a form's validity changes). Repeated identical calls
+/// are no-ops because configure() only rebuilds when a value actually differs.
+void configureBar({
+  BarMode? to,
+  VoidCallback? onPrimary,
+  ValueChanged<String>? onSearch,
+  List<String>? menuItems,
+  ValueChanged<String>? onMenuItem,
+  VoidCallback? onBack,
+  VoidCallback? onSecondary,
+  String? primaryLabel,
+  String? secondaryLabel,
+  bool? primaryEnabled,
+  bool? secondaryEnabled,
+}) {
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    barKey.currentState?.go(mode);
+    barKey.currentState?.configure(
+      to: to,
+      onPrimary: onPrimary,
+      onSearch: onSearch,
+      menuItems: menuItems,
+      onMenuItem: onMenuItem,
+      onBack: onBack,
+      onSecondary: onSecondary,
+      primaryLabel: primaryLabel,
+      secondaryLabel: secondaryLabel,
+      primaryEnabled: primaryEnabled,
+      secondaryEnabled: secondaryEnabled,
+    );
   });
 }

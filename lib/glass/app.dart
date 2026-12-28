@@ -81,51 +81,69 @@ class _AppState extends State<App> {
           }),
         ),
 
-        // 每个 BarMode 一页，进入即 go(对应形态)。
+        // 每个 BarMode 一页；controller.onInit 经 configureBar 切形态。
         route(
           '/bar/toolbar',
           () => const ToolbarPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(ToolbarController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(ToolbarController());
+          }),
         ),
         route(
           '/bar/add-wallet',
           () => const AddWalletPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(AddWalletController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(AddWalletController());
+          }),
         ),
         route(
           '/bar/share',
           () => const SharePage(),
-          binding: BindingsBuilder(() => Get.lazyPut(ShareController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(ShareController());
+          }),
         ),
         route(
           '/bar/search',
           () => const SearchPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(BarSearchController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(BarSearchController());
+          }),
         ),
         route(
           '/bar/detail',
           () => const DetailPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(DetailController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(DetailController());
+          }),
         ),
         route(
           '/bar/menu',
           () => const MenuPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(BarMenuController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(BarMenuController());
+          }),
         ),
         route(
           '/bar/back',
           () => const BackPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(BackController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(BackController());
+          }),
         ),
         route(
           '/bar/choice',
           () => const ChoicePage(),
-          binding: BindingsBuilder(() => Get.lazyPut(ChoiceController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(ChoiceController());
+          }),
         ),
         route(
           '/bar/slider',
           () => const SliderPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(SliderController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(SliderController());
+          }),
         ),
 
         route(
@@ -169,7 +187,7 @@ class _AppState extends State<App> {
                     builder: (_) => Material(
                       type: MaterialType.transparency,
                       child: MorphBar(
-                        key: barKey, // /bar/* 页面进入时经 setBarMode 切形态
+                        key: barKey, // 页面经 configureBar/configure 配置
                         onMenuItem: _toast,
                         onPrimary: () => _toast('Primary tapped'),
                         onSearch: (q) => () {},

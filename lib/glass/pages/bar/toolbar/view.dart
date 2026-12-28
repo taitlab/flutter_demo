@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
 import '../../../widgets/bar/bar_shared.dart';
 
 import 'package:get/get.dart';
@@ -12,7 +11,6 @@ class ToolbarPage extends GetView<ToolbarController> {
   @override
   Widget build(BuildContext context) {
     return const BarPageShell(
-      mode: BarMode.toolbar,
       title: 'toolbar',
       subtitle: '默认工具栏形态',
       children: [

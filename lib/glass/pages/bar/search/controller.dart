@@ -1,3 +1,11 @@
 import 'package:get/get.dart';
 
-class BarSearchController extends GetxController {}
+import '../../../widgets/bar/morph_bar.dart';
+
+class BarSearchController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    configureBar(to: BarMode.search);
+  }
+}

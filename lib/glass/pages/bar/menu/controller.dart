@@ -1,3 +1,11 @@
 import 'package:get/get.dart';
 
-class BarMenuController extends GetxController {}
+import '../../../widgets/bar/morph_bar.dart';
+
+class BarMenuController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    configureBar(to: BarMode.menu);
+  }
+}

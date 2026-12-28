@@ -1,3 +1,11 @@
 import 'package:get/get.dart';
 
-class SliderController extends GetxController {}
+import '../../../widgets/bar/morph_bar.dart';
+
+class SliderController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    configureBar(to: BarMode.slider);
+  }
+}

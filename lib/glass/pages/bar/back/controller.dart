@@ -1,3 +1,11 @@
 import 'package:get/get.dart';
 
-class BackController extends GetxController {}
+import '../../../widgets/bar/morph_bar.dart';
+
+class BackController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    configureBar(to: BarMode.back);
+  }
+}

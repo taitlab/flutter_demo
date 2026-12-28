@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
 import '../../../widgets/bar/bar_shared.dart';
 
 import 'package:get/get.dart';
@@ -12,7 +11,6 @@ class AddWalletPage extends GetView<AddWalletController> {
   @override
   Widget build(BuildContext context) {
     return const BarPageShell(
-      mode: BarMode.addWallet,
       title: 'addWallet',
       subtitle: '添加钱包形态',
       children: [

@@ -1,3 +1,11 @@
 import 'package:get/get.dart';
 
-class ChoiceController extends GetxController {}
+import '../../../widgets/bar/morph_bar.dart';
+
+class ChoiceController extends GetxController {
+  @override
+  void onInit() {
+    super.onInit();
+    configureBar(to: BarMode.choice);
+  }
+}

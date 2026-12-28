@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
 import '../../../widgets/bar/bar_shared.dart';
 
 import 'package:get/get.dart';
@@ -12,7 +11,6 @@ class MenuPage extends GetView<BarMenuController> {
   @override
   Widget build(BuildContext context) {
     return const BarPageShell(
-      mode: BarMode.menu,
       title: 'menu',
       subtitle: '菜单展开形态',
       children: [

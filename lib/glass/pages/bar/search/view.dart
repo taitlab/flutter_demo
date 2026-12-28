@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
 import '../../../widgets/bar/bar_shared.dart';
 
 import 'package:get/get.dart';
@@ -12,7 +11,6 @@ class SearchPage extends GetView<BarSearchController> {
   @override
   Widget build(BuildContext context) {
     return const BarPageShell(
-      mode: BarMode.search,
       title: 'search',
       subtitle: '搜索形态，自动聚焦弹键盘',
       children: [
