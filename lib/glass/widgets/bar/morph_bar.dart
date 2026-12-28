@@ -141,7 +141,8 @@ _Layout _frame(_Layout a, _Layout b, double t) {
 class MorphBar extends StatefulWidget {
   const MorphBar({
     super.key,
-    this.onPrimary,
+    this.mini,
+    this.onBack,
     this.onSearch,
     this.menuItems = const [
       'View On Explorer',
@@ -149,8 +150,7 @@ class MorphBar extends StatefulWidget {
       'Export Address Private Key',
     ],
     this.onMenuItem,
-    this.mini,
-    this.onBack,
+    this.onPrimary,
     this.onSecondary,
     this.primaryLabel = 'Add Wallet',
     this.secondaryLabel = 'Accelerate',
@@ -196,8 +196,6 @@ class MorphBarState extends State<MorphBar>
   _Layout? _from; // where the running animation started
   _Layout? _now; // last drawn frame, so a new tap can start mid-animation
 
-  BarMode get mode => _to;
-
   // Safari-style minimize: shrink on scroll down, grow back on scroll up or tap.
   bool _mini = false;
   void minimize(bool v) {
@@ -209,6 +207,96 @@ class MorphBarState extends State<MorphBar>
     }
     if (v != _mini) setState(() => _mini = v);
     widget.mini?.value = _mini;
+  }
+
+  // Runtime-reconfigurable mirrors of the constructor params, so a
+  // GlobalKey<MorphBarState> caller can update labels / callbacks / enabled
+  // flags without rebuilding the parent. Initialised from the widget and kept
+  // in sync by didUpdateWidget.
+  late VoidCallback? _onBack = widget.onBack;
+  late ValueChanged<String>? _onSearch = widget.onSearch;
+  late List<String> _menuItems = widget.menuItems;
+  late ValueChanged<String>? _onMenuItem = widget.onMenuItem;
+  late VoidCallback? _onPrimary = widget.onPrimary;
+  late VoidCallback? _onSecondary = widget.onSecondary;
+  late String _primaryLabel = widget.primaryLabel;
+  late String _secondaryLabel = widget.secondaryLabel;
+  late bool _primaryEnabled = widget.primaryEnabled;
+  late bool _secondaryEnabled = widget.secondaryEnabled;
+
+  /// Reconfigure the bar at runtime. Every argument is optional: pass only the
+  /// ones you want to change, the rest keep their current value. Mirror fields
+  /// rebuild only when a provided value actually differs; `to` morphs the bar
+  /// into a new [BarMode] (go() dedups when it is already there).
+  void configure({
+    BarMode? to,
+    VoidCallback? onPrimary,
+    ValueChanged<String>? onSearch,
+    List<String>? menuItems,
+    ValueChanged<String>? onMenuItem,
+    VoidCallback? onBack,
+    VoidCallback? onSecondary,
+    String? primaryLabel,
+    String? secondaryLabel,
+    bool? primaryEnabled,
+    bool? secondaryEnabled,
+  }) {
+    // A param counts as changed only when provided (non-null) and different.
+    bool differs(Object? next, Object? cur) => next != null && next != cur;
+    final changed =
+        differs(onBack, _onBack) ||
+        differs(onSearch, _onSearch) ||
+        differs(menuItems, _menuItems) ||
+        differs(onMenuItem, _onMenuItem) ||
+        differs(onPrimary, _onPrimary) ||
+        differs(onSecondary, _onSecondary) ||
+        differs(primaryLabel, _primaryLabel) ||
+        differs(secondaryLabel, _secondaryLabel) ||
+        differs(primaryEnabled, _primaryEnabled) ||
+        differs(secondaryEnabled, _secondaryEnabled);
+    if (changed) {
+      setState(() {
+        _onBack = onBack ?? _onBack;
+        _onSearch = onSearch ?? _onSearch;
+        _menuItems = menuItems ?? _menuItems;
+        _onMenuItem = onMenuItem ?? _onMenuItem;
+        _onPrimary = onPrimary ?? _onPrimary;
+        _onSecondary = onSecondary ?? _onSecondary;
+        _primaryLabel = primaryLabel ?? _primaryLabel;
+        _secondaryLabel = secondaryLabel ?? _secondaryLabel;
+        _primaryEnabled = primaryEnabled ?? _primaryEnabled;
+        _secondaryEnabled = secondaryEnabled ?? _secondaryEnabled;
+      });
+    }
+    if (to != null) go(to);
+  }
+
+  @override
+  void didUpdateWidget(MorphBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Keep the imperative mirrors in sync when the parent passes new values.
+    if (oldWidget.onPrimary != widget.onPrimary) _onPrimary = widget.onPrimary;
+    if (oldWidget.onSearch != widget.onSearch) _onSearch = widget.onSearch;
+    if (oldWidget.menuItems != widget.menuItems) _menuItems = widget.menuItems;
+    if (oldWidget.onMenuItem != widget.onMenuItem) {
+      _onMenuItem = widget.onMenuItem;
+    }
+    if (oldWidget.onBack != widget.onBack) _onBack = widget.onBack;
+    if (oldWidget.onSecondary != widget.onSecondary) {
+      _onSecondary = widget.onSecondary;
+    }
+    if (oldWidget.primaryLabel != widget.primaryLabel) {
+      _primaryLabel = widget.primaryLabel;
+    }
+    if (oldWidget.secondaryLabel != widget.secondaryLabel) {
+      _secondaryLabel = widget.secondaryLabel;
+    }
+    if (oldWidget.primaryEnabled != widget.primaryEnabled) {
+      _primaryEnabled = widget.primaryEnabled;
+    }
+    if (oldWidget.secondaryEnabled != widget.secondaryEnabled) {
+      _secondaryEnabled = widget.secondaryEnabled;
+    }
   }
 
   void go(BarMode m) {
@@ -309,7 +397,7 @@ class MorphBarState extends State<MorphBar>
   // into focus as it lands. Closing runs the same path backwards.
   Widget _menu(double m, double barBottom, double maxW) {
     final mw = math.min(_menuW, maxW).clamp(0.0, double.infinity);
-    final mh = widget.menuItems.length * _itemH + 16;
+    final mh = _menuItems.length * _itemH + 16;
     final g = (1 + 2.2 * math.pow(m - 1, 3) + 1.2 * math.pow(m - 1, 2))
         .toDouble(); // overshoot
     final w = lerpDouble(_h, mw, g)!, h = lerpDouble(_h, mh, g)!;
@@ -365,7 +453,7 @@ class MorphBarState extends State<MorphBar>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            for (final item in widget.menuItems)
+                            for (final item in _menuItems)
                               SizedBox(
                                 height: _itemH,
                                 child: InkWell(
@@ -376,7 +464,7 @@ class MorphBarState extends State<MorphBar>
                                     await Future<void>.delayed(
                                       const Duration(milliseconds: 160),
                                     );
-                                    widget.onMenuItem?.call(item);
+                                    _onMenuItem?.call(item);
                                     go(BarMode.detail);
                                   },
                                   child: Align(
@@ -419,7 +507,7 @@ class MorphBarState extends State<MorphBar>
       _blue,
       _purple,
       o['purple']!,
-    )!.withValues(alpha: o['fill']! * (widget.primaryEnabled ? 1 : .35));
+    )!.withValues(alpha: o['fill']! * (_primaryEnabled ? 1 : .35));
 
     return LiquidGlassLayer(
       defaultAppearance: const LiquidGlassAppearance.ios27RegularDark(),
@@ -438,10 +526,10 @@ class MorphBarState extends State<MorphBar>
                 fit: StackFit.expand,
                 children: [
                   _fade(
-                    o['cancel']! * (widget.secondaryEnabled ? 1 : .45),
+                    o['cancel']! * (_secondaryEnabled ? 1 : .45),
                     _label(
-                      widget.secondaryLabel,
-                      widget.secondaryEnabled ? widget.onSecondary : null,
+                      _secondaryLabel,
+                      _secondaryEnabled ? _onSecondary : null,
                     ),
                   ),
                   _fade(
@@ -468,7 +556,7 @@ class MorphBarState extends State<MorphBar>
                     o['back']!,
                     _icon(
                       Icons.arrow_back_ios_new,
-                      widget.onBack ?? () => go(BarMode.toolbar),
+                      _onBack ?? () => go(BarMode.toolbar),
                     ),
                   ),
                   _fade(
@@ -491,7 +579,7 @@ class MorphBarState extends State<MorphBar>
                               child: TextField(
                                 controller: _text,
                                 focusNode: _focus,
-                                onChanged: widget.onSearch,
+                                onChanged: _onSearch,
                                 cursorColor: const Color(0xFF7D7DFF),
                                 style: const TextStyle(
                                   color: Colors.white,
@@ -527,12 +615,11 @@ class MorphBarState extends State<MorphBar>
                   fit: StackFit.expand,
                   children: [
                     _fade(
-                      o['acc']! * (widget.secondaryEnabled ? 1 : .45),
+                      o['acc']! * (_secondaryEnabled ? 1 : .45),
                       _label(
-                        widget.secondaryLabel,
-                        widget.secondaryEnabled
-                            ? (widget.onSecondary ??
-                                  () => go(BarMode.addWallet))
+                        _secondaryLabel,
+                        _secondaryEnabled
+                            ? (_onSecondary ?? () => go(BarMode.addWallet))
                             : null,
                       ),
                     ),
@@ -581,7 +668,7 @@ class MorphBarState extends State<MorphBar>
                       o['x']!,
                       _icon(Icons.close, () {
                         _text.clear();
-                        widget.onSearch?.call('');
+                        _onSearch?.call('');
                         go(BarMode.toolbar);
                       }),
                     ),
@@ -590,16 +677,13 @@ class MorphBarState extends State<MorphBar>
                       _icon(Icons.more_horiz, () => go(BarMode.menu)),
                     ),
                     _fade(
-                      o['wallet']! * (widget.primaryEnabled ? 1 : .45),
+                      o['wallet']! * (_primaryEnabled ? 1 : .45),
                       _label(
-                        widget.primaryLabel,
-                        widget.primaryEnabled ? widget.onPrimary : null,
+                        _primaryLabel,
+                        _primaryEnabled ? _onPrimary : null,
                       ),
                     ),
-                    _fade(
-                      o['share']!,
-                      _label(widget.primaryLabel, widget.onPrimary),
-                    ),
+                    _fade(o['share']!, _label(_primaryLabel, _onPrimary)),
                   ],
                 ),
               ),
