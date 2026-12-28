@@ -6,7 +6,7 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 /// back: back button only (forms, lists, and the Confirmation page, where
 /// SlideToConfirm sits beside it). addWallet: back + one wide action
-/// (ctaLabel). share: back + secondary + primary (secondaryLabel, shareLabel).
+/// (primaryLabel). share: back + secondary + primary (secondaryLabel, primaryLabel).
 /// choice: [ secondary ] [ primary ], half and half, no back (Transaction failed: Cancel / Confirm).
 /// slider: back + an empty glass track; lay SlideToConfirm (clear track) over
 /// the right shape so Send / Confirm morph into the slider instead of it
@@ -141,8 +141,7 @@ _Layout _frame(_Layout a, _Layout b, double t) {
 class MorphBar extends StatefulWidget {
   const MorphBar({
     super.key,
-    this.onAddWallet,
-    this.onShare,
+    this.onPrimary,
     this.onSearch,
     this.menuItems = const [
       'View On Explorer',
@@ -153,10 +152,9 @@ class MorphBar extends StatefulWidget {
     this.mini,
     this.onBack,
     this.onSecondary,
-    this.ctaLabel = 'Add Wallet',
+    this.primaryLabel = 'Add Wallet',
     this.secondaryLabel = 'Accelerate',
-    this.shareLabel = 'Share',
-    this.ctaEnabled = true,
+    this.primaryEnabled = true,
     this.initialMode = BarMode.toolbar,
   });
 
@@ -167,18 +165,17 @@ class MorphBar extends StatefulWidget {
   final VoidCallback? onSecondary;
 
   /// Labels change per page: Add Wallet, Send, Submit, Confirm, Swap...
-  final String ctaLabel, secondaryLabel, shareLabel;
+  final String primaryLabel, secondaryLabel;
 
   /// False: the primary button is dimmed and ignores taps (form not ready).
-  final bool ctaEnabled;
+  final bool primaryEnabled;
 
   /// Shrink state, shared with the header: pass the same notifier to
   /// TopGlass.mini so the top shrinks and grows together with the bar.
   final ValueNotifier<bool>? mini;
   final List<String> menuItems;
   final ValueChanged<String>? onMenuItem;
-  final VoidCallback? onAddWallet;
-  final VoidCallback? onShare;
+  final VoidCallback? onPrimary;
   final ValueChanged<String>? onSearch;
   final BarMode initialMode;
 
@@ -418,7 +415,7 @@ class MorphBarState extends State<MorphBar>
       _blue,
       _purple,
       o['purple']!,
-    )!.withValues(alpha: o['fill']! * (widget.ctaEnabled ? 1 : .35));
+    )!.withValues(alpha: o['fill']! * (widget.primaryEnabled ? 1 : .35));
 
     return LiquidGlassLayer(
       defaultAppearance: const LiquidGlassAppearance.ios27RegularDark(),
@@ -583,15 +580,15 @@ class MorphBarState extends State<MorphBar>
                       _icon(Icons.more_horiz, () => go(BarMode.menu)),
                     ),
                     _fade(
-                      o['wallet']! * (widget.ctaEnabled ? 1 : .45),
+                      o['wallet']! * (widget.primaryEnabled ? 1 : .45),
                       _label(
-                        widget.ctaLabel,
-                        widget.ctaEnabled ? widget.onAddWallet : null,
+                        widget.primaryLabel,
+                        widget.primaryEnabled ? widget.onPrimary : null,
                       ),
                     ),
                     _fade(
                       o['share']!,
-                      _label(widget.shareLabel, widget.onShare),
+                      _label(widget.primaryLabel, widget.onPrimary),
                     ),
                   ],
                 ),

@@ -171,8 +171,7 @@ class _AppState extends State<App> {
                       child: MorphBar(
                         key: barKey, // /bar/* 页面进入时经 setBarMode 切形态
                         onMenuItem: _toast,
-                        onAddWallet: () => _toast('Add Wallet tapped'),
-                        onShare: () => _toast('Share tapped'),
+                        onPrimary: () => _toast('Primary tapped'),
                         onSearch: (q) => () {},
                       ),
                     ),

@@ -72,9 +72,9 @@ class FailedPage extends GetView<FailedController> {
             child: MorphBar(
               initialMode: BarMode.choice,
               secondaryLabel: 'Cancel',
-              ctaLabel: 'Confirm',
+              primaryLabel: 'Confirm',
               onSecondary: () => Navigator.of(context).pop(),
-              onAddWallet: () {
+              onPrimary: () {
                 if (!context.mounted) return;
                 Get.offNamed('/lab/confirm-send');
               },
