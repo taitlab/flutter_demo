@@ -155,6 +155,7 @@ class MorphBar extends StatefulWidget {
     this.primaryLabel = 'Add Wallet',
     this.secondaryLabel = 'Accelerate',
     this.primaryEnabled = true,
+    this.secondaryEnabled = true,
     this.initialMode = BarMode.toolbar,
   });
 
@@ -169,6 +170,9 @@ class MorphBar extends StatefulWidget {
 
   /// False: the primary button is dimmed and ignores taps (form not ready).
   final bool primaryEnabled;
+
+  /// False: the secondary button is dimmed and ignores taps (form not ready).
+  final bool secondaryEnabled;
 
   /// Shrink state, shared with the header: pass the same notifier to
   /// TopGlass.mini so the top shrinks and grows together with the bar.
@@ -434,8 +438,11 @@ class MorphBarState extends State<MorphBar>
                 fit: StackFit.expand,
                 children: [
                   _fade(
-                    o['cancel']!,
-                    _label(widget.secondaryLabel, widget.onSecondary),
+                    o['cancel']! * (widget.secondaryEnabled ? 1 : .45),
+                    _label(
+                      widget.secondaryLabel,
+                      widget.secondaryEnabled ? widget.onSecondary : null,
+                    ),
                   ),
                   _fade(
                     o['icons']!,
@@ -520,10 +527,13 @@ class MorphBarState extends State<MorphBar>
                   fit: StackFit.expand,
                   children: [
                     _fade(
-                      o['acc']!,
+                      o['acc']! * (widget.secondaryEnabled ? 1 : .45),
                       _label(
                         widget.secondaryLabel,
-                        widget.onSecondary ?? () => go(BarMode.addWallet),
+                        widget.secondaryEnabled
+                            ? (widget.onSecondary ??
+                                  () => go(BarMode.addWallet))
+                            : null,
                       ),
                     ),
                     _fade(
