@@ -1,6 +1,7 @@
 // Shared route transitions for the glass demo pages.
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Track -> Success circle from the demo (720ms): the confirmation page stays
 /// put underneath and the success page fades in on top (opacity p*1.6) while
@@ -37,11 +38,24 @@ class ShowWhenSettled extends StatelessWidget {
 /// iOS-style push from the demo (550ms, easeInOutCubic): the new page slides in
 /// from the right with a left shadow while the page underneath drifts 30% left
 /// and dims to 45%. Popping runs the same motion backwards.
-Route<void> labPushRoute(Widget page) => PageRouteBuilder<void>(
-  transitionDuration: const Duration(milliseconds: 550),
-  reverseTransitionDuration: const Duration(milliseconds: 550),
-  pageBuilder: (_, __, ___) => page,
-  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+///
+/// 实现为 [CustomTransition]，可直接挂到 GetPage.customTransition /
+/// GetMaterialApp.customTransition 上，使 Get.toNamed 等命名路由也走完整动画。
+class LabPushTransition extends CustomTransition {
+  LabPushTransition();
+
+  /// 无状态共享实例，避免每帧/每路由重复分配。
+  static final LabPushTransition shared = LabPushTransition();
+
+  @override
+  Widget buildTransition(
+    BuildContext context,
+    Curve? curve,
+    Alignment? alignment,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     final w = MediaQuery.sizeOf(context).width;
     final e = Curves.easeInOutCubic.transform(animation.value);
     final under = Curves.easeInOutCubic.transform(secondaryAnimation.value);
@@ -71,15 +85,6 @@ Route<void> labPushRoute(Widget page) => PageRouteBuilder<void>(
         ],
       ),
     );
-  },
-);
-
-/// Global entry point for [demoPushRoute]: context.pushDemo(Page()).
-/// GetMaterialApp only supports built-in transitions (defaultTransition is
-/// an enum), so the custom push lives here instead of an app-level setting.
-extension DemoNavigator on BuildContext {
-  Future<void> pushDemo(Widget page) =>
-      Navigator.of(this).push(labPushRoute(page));
-  Future<void> pushDemoReplacement(Widget page) =>
-      Navigator.of(this).pushReplacement(labPushRoute(page));
+  }
 }
+
