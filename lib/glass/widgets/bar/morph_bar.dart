@@ -2,29 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
-/// back: back button only (forms, lists, and the Confirmation page, where
-/// SlideToConfirm sits beside it). addWallet: back + one wide action
-/// (primaryLabel). share: back + secondary + primary (secondaryLabel, primaryLabel).
-/// choice: [ secondary ] [ primary ], half and half, no back (Transaction failed: Cancel / Confirm).
-/// slider: back + an empty glass track; lay SlideToConfirm (clear track) over
-/// the right shape so Send / Confirm morph into the slider instead of it
-/// sliding in with the page.
-/// none: nothing at all — the bar fades out (no glass, no buttons, no taps).
-enum BarMode {
-  toolbar,
-  addWallet,
-  share,
-  search,
-  detail,
-  menu,
-  back,
-  choice,
-  slider,
-  none,
-}
+import 'bar_model.dart';
 
 const _h = 51.0; // bar height (Figma)
 const _gap = 12.0; // gap between buttons at rest (Figma)
@@ -152,45 +132,10 @@ _Layout _frame(_Layout a, _Layout b, double t) {
 }
 
 class MorphBar extends StatefulWidget {
-  const MorphBar({
-    super.key,
-    this.mini,
-    this.onBack,
-    this.onSearch,
-    this.menuItems = const [],
-    this.onMenuItem,
-    this.onPrimary,
-    this.onSecondary,
-    this.primaryLabel = 'Confirm',
-    this.secondaryLabel = 'Cancel',
-    this.primaryEnabled = true,
-    this.secondaryEnabled = true,
-    this.initialMode = BarMode.none,
-  });
+  const MorphBar({super.key, this.mini, required this.config});
 
-  /// Bottom-bar back (there is no back button at the top of any page).
-  final VoidCallback? onBack;
-
-  /// The grey middle button in share mode (Accelerate, Copy, Cancel...).
-  final VoidCallback? onSecondary;
-
-  /// Labels change per page: Add Wallet, Send, Submit, Confirm, Swap...
-  final String primaryLabel, secondaryLabel;
-
-  /// False: the primary button is dimmed and ignores taps (form not ready).
-  final bool primaryEnabled;
-
-  /// False: the secondary button is dimmed and ignores taps (form not ready).
-  final bool secondaryEnabled;
-
-  /// Shrink state, shared with the header: pass the same notifier to
-  /// TopGlass.mini so the top shrinks and grows together with the bar.
   final ValueNotifier<bool>? mini;
-  final List<String> menuItems;
-  final ValueChanged<String>? onMenuItem;
-  final VoidCallback? onPrimary;
-  final ValueChanged<String>? onSearch;
-  final BarMode initialMode;
+  final BarConfig config;
 
   @override
   State<MorphBar> createState() => MorphBarState();
@@ -201,7 +146,8 @@ class MorphBarState extends State<MorphBar>
   late final _ctrl = AnimationController(vsync: this, duration: _duration);
   final _focus = FocusNode();
   final _text = TextEditingController();
-  late BarMode _to = widget.initialMode;
+  late BarMode _to = widget.config.initialMode;
+  late BarMode _prev = widget.config.initialMode;
   _Layout? _from; // where the running animation started
   _Layout? _now; // last drawn frame, so a new tap can start mid-animation
 
@@ -218,57 +164,40 @@ class MorphBarState extends State<MorphBar>
     widget.mini?.value = _mini;
   }
 
-  // Runtime-reconfigurable mirrors of the constructor params, so a
-  // GlobalKey<MorphBarState> caller can update labels / callbacks / enabled
-  // flags without rebuilding the parent. Initialised from the widget and kept
-  // in sync by didUpdateWidget.
-  late VoidCallback? _onBack = widget.onBack;
-  late ValueChanged<String>? _onSearch = widget.onSearch;
-  late List<String> _menuItems = widget.menuItems;
-  late ValueChanged<String>? _onMenuItem = widget.onMenuItem;
-  late VoidCallback? _onPrimary = widget.onPrimary;
-  late VoidCallback? _onSecondary = widget.onSecondary;
-  late RxString _primaryLabel = widget.primaryLabel.obs;
-  late RxString _secondaryLabel = widget.secondaryLabel.obs;
-  late RxBool _primaryEnabled = widget.primaryEnabled.obs;
-  late RxBool _secondaryEnabled = widget.secondaryEnabled.obs;
+  @override
+  void didUpdateWidget(covariant MorphBar oldWidget) {
+    // TODO: implement didUpdateWidget
+    super.didUpdateWidget(oldWidget);
 
-  void configure({
-    BarMode? to,
-    VoidCallback? onPrimary,
-    ValueChanged<String>? onSearch,
-    List<String>? menuItems,
-    ValueChanged<String>? onMenuItem,
-    VoidCallback? onBack,
-    VoidCallback? onSecondary,
-    RxString? primaryLabel,
-    RxString? secondaryLabel,
-    RxBool? primaryEnabled,
-    RxBool? secondaryEnabled,
-  }) {
-    _onBack = onBack ?? _onBack;
-    _onSearch = onSearch ?? _onSearch;
-    _menuItems = menuItems ?? _menuItems;
-    _onMenuItem = onMenuItem ?? _onMenuItem;
-    _onPrimary = onPrimary ?? _onPrimary;
-    _onSecondary = onSecondary ?? _onSecondary;
-    _primaryLabel = primaryLabel ?? _primaryLabel;
-    _secondaryLabel = secondaryLabel ?? _secondaryLabel;
-    _primaryEnabled = primaryEnabled ?? _primaryEnabled;
-    _secondaryEnabled = secondaryEnabled ?? _secondaryEnabled;
-
-    if (to != null) go(to);
+    if (widget.config.initialMode != oldWidget.config.initialMode) {
+      go(widget.config.initialMode);
+    }
   }
 
-  void go(BarMode m) {
+  void hide(bool immediate) {
+    go(BarMode.none, immediate: immediate);
+  }
+
+  void show() {
+    go(_prev);
+  }
+
+  /// Switch to [m]. With [immediate] the morph animation is skipped and the
+  /// target layout (e.g. BarMode.none) is applied in the same frame.
+  void go(BarMode m, {bool immediate = false}) {
     if (m == _to && !_ctrl.isAnimating) return;
     setState(() {
       _from = _now;
+      _prev = _to;
       _to = m;
       _mini = false;
     });
     widget.mini?.value = false;
-    _ctrl.forward(from: 0);
+    if (immediate) {
+      _ctrl.value = 1; // jump straight to the target layout, no morph
+    } else {
+      _ctrl.forward(from: 0);
+    }
     if (m == BarMode.search) {
       _focus.requestFocus(); // opens the keyboard while the bar morphs
     } else {
@@ -358,7 +287,7 @@ class MorphBarState extends State<MorphBar>
   // into focus as it lands. Closing runs the same path backwards.
   Widget _menu(double m, double barBottom, double maxW) {
     final mw = math.min(_menuW, maxW).clamp(0.0, double.infinity);
-    final mh = _menuItems.length * _itemH + 16;
+    final mh = widget.config.menuItems.length * _itemH + 16;
     final g = (1 + 2.2 * math.pow(m - 1, 3) + 1.2 * math.pow(m - 1, 2))
         .toDouble(); // overshoot
     final w = lerpDouble(_h, mw, g)!, h = lerpDouble(_h, mh, g)!;
@@ -414,7 +343,7 @@ class MorphBarState extends State<MorphBar>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            for (final item in _menuItems)
+                            for (final item in widget.config.menuItems)
                               SizedBox(
                                 height: _itemH,
                                 child: InkWell(
@@ -425,7 +354,7 @@ class MorphBarState extends State<MorphBar>
                                     await Future<void>.delayed(
                                       const Duration(milliseconds: 160),
                                     );
-                                    _onMenuItem?.call(item);
+                                    widget.config.onMenuItem?.call(item);
                                     go(BarMode.detail);
                                   },
                                   child: Align(
@@ -464,6 +393,11 @@ class MorphBarState extends State<MorphBar>
     final o = l.o;
     final wide = (w - _h - _gap).clamp(0.0, double.infinity);
     final wr = (w - l.wl - l.g1 - l.wm - l.g2).clamp(0.0, double.infinity);
+    final fill = Color.lerp(
+      _blue,
+      _purple,
+      o['purple']!,
+    )!.withValues(alpha: o['fill']! * (widget.config.primaryEnabled ? 1 : .35));
 
     return LiquidGlassLayer(
       defaultAppearance: const LiquidGlassAppearance.ios27RegularDark(),
@@ -481,13 +415,13 @@ class MorphBarState extends State<MorphBar>
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Obx(
-                    () => _fade(
-                      o['cancel']! * (_secondaryEnabled.isTrue ? 1 : .45),
-                      _label(
-                        _secondaryLabel.value,
-                        _secondaryEnabled.isTrue ? _onSecondary : null,
-                      ),
+                  _fade(
+                    o['cancel']! * (widget.config.secondaryEnabled ? 1 : .45),
+                    _label(
+                      widget.config.secondaryLabel,
+                      widget.config.secondaryEnabled
+                          ? widget.config.onSecondary
+                          : null,
                     ),
                   ),
                   _fade(
@@ -514,7 +448,7 @@ class MorphBarState extends State<MorphBar>
                     o['back']!,
                     _icon(
                       Icons.arrow_back_ios_new,
-                      _onBack ?? () => go(BarMode.toolbar),
+                      widget.config.onBack ?? () {},
                     ),
                   ),
                   _fade(
@@ -537,7 +471,7 @@ class MorphBarState extends State<MorphBar>
                               child: TextField(
                                 controller: _text,
                                 focusNode: _focus,
-                                onChanged: _onSearch,
+                                onChanged: widget.config.onSearch,
                                 cursorColor: const Color(0xFF7D7DFF),
                                 style: const TextStyle(
                                   color: Colors.white,
@@ -573,13 +507,13 @@ class MorphBarState extends State<MorphBar>
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Obx(
-                      () => _fade(
-                        o['acc']! * (_secondaryEnabled.isTrue ? 1 : .45),
-                        _label(
-                          _secondaryLabel.value,
-                          _secondaryEnabled.isTrue ? _onSecondary : null,
-                        ),
+                    _fade(
+                      o['acc']! * (widget.config.secondaryEnabled ? 1 : .45),
+                      _label(
+                        widget.config.secondaryLabel,
+                        widget.config.secondaryEnabled
+                            ? widget.config.onSecondary
+                            : null,
                       ),
                     ),
                     _fade(
@@ -609,49 +543,44 @@ class MorphBarState extends State<MorphBar>
 
             // RIGHT: search / X / more / Add Wallet / Share
             if (wr > .5)
-              Obx(() {
-                final fill = Color.lerp(_blue, _purple, o['purple']!)!
-                    .withValues(
-                      alpha: o['fill']! * (_primaryEnabled.isTrue ? 1 : .35),
-                    );
-
-                return _shape(
-                  x: w - wr,
-                  w: wr,
-                  s: s,
-                  ax: w,
-                  single: true,
-                  color: fill,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      _fade(
-                        o['search']!,
-                        _icon(Icons.search, () => go(BarMode.search)),
+              _shape(
+                x: w - wr,
+                w: wr,
+                s: s,
+                ax: w,
+                single: true,
+                color: fill,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _fade(
+                      o['search']!,
+                      _icon(Icons.search, () => go(BarMode.search)),
+                    ),
+                    _fade(
+                      o['x']!,
+                      _icon(Icons.close, () {
+                        _text.clear();
+                        widget.config.onSearch?.call('');
+                        go(BarMode.toolbar);
+                      }),
+                    ),
+                    _fade(
+                      o['more']!,
+                      _icon(Icons.more_horiz, () => go(BarMode.menu)),
+                    ),
+                    _fade(
+                      o['wallet']! * (widget.config.primaryEnabled ? 1 : .45),
+                      _label(
+                        widget.config.primaryLabel,
+                        widget.config.primaryEnabled
+                            ? widget.config.onPrimary
+                            : null,
                       ),
-                      _fade(
-                        o['x']!,
-                        _icon(Icons.close, () {
-                          _text.clear();
-                          _onSearch?.call('');
-                          go(BarMode.toolbar);
-                        }),
-                      ),
-                      _fade(
-                        o['more']!,
-                        _icon(Icons.more_horiz, () => go(BarMode.menu)),
-                      ),
-                      _fade(
-                        o['wallet']! * (_primaryEnabled.isTrue ? 1 : .45),
-                        _label(
-                          _primaryLabel.value,
-                          _primaryEnabled.isTrue ? _onPrimary : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
+                    ),
+                  ],
+                ),
+              ),
           ],
         ),
       ),
@@ -805,76 +734,3 @@ class _PressGlowState extends State<_PressGlow> {
     ),
   );
 }
-
-// ---------------------------------------------------------------------------
-// Global handle (merged from the old pages/bar/morph_bar.dart)
-//
-// The app.dart global MorphBar (built in GetMaterialApp.builder, outside the
-// Navigator) is reached through this key. Bar pages configure it from their
-// controller's onInit via [configureBar]; entering a page morphs the bar to
-// that page's mode.
-
-/// The app.dart global MorphBar must be created with this key, otherwise
-/// [configureBar] silently does nothing.
-final barKey = GlobalKey<MorphBarState>();
-
-/// Latest bar config declared by each page route, keyed by route name. When a
-/// pushed page pops, the page underneath keeps its controller alive, so its
-/// onInit does not run again — [restoreBarFor] replays its stored config.
-final Map<String, void Function()> _barConfigsByRoute = {};
-
-/// Configure the global bar after the current build frame. It wraps
-/// [MorphBarState.configure] in a post-frame callback, so it is safe to call
-/// from build() and from frequent UI updates (e.g. toggling primaryEnabled /
-/// secondaryEnabled as a form's validity changes). Repeated identical calls
-/// are no-ops because configure() only rebuilds when a value actually differs.
-void configureBar({
-  BarMode? to,
-  VoidCallback? onPrimary,
-  ValueChanged<String>? onSearch,
-  List<String>? menuItems,
-  ValueChanged<String>? onMenuItem,
-  VoidCallback? onBack,
-  VoidCallback? onSecondary,
-  RxString? primaryLabel,
-  RxString? secondaryLabel,
-  RxBool? primaryEnabled,
-  RxBool? secondaryEnabled,
-}) {
-  // Remember this page's latest bar config so returning to it can restore it.
-  final route = Get.currentRoute;
-  if (route.isNotEmpty) {
-    _barConfigsByRoute[route] = () => configureBar(
-      to: to,
-      onPrimary: onPrimary,
-      onSearch: onSearch,
-      menuItems: menuItems,
-      onMenuItem: onMenuItem,
-      onBack: onBack,
-      onSecondary: onSecondary,
-      primaryLabel: primaryLabel,
-      secondaryLabel: secondaryLabel,
-      primaryEnabled: primaryEnabled,
-      secondaryEnabled: secondaryEnabled,
-    );
-  }
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    barKey.currentState?.configure(
-      to: to,
-      onPrimary: onPrimary,
-      onSearch: onSearch,
-      menuItems: menuItems,
-      onMenuItem: onMenuItem,
-      onBack: onBack,
-      onSecondary: onSecondary,
-      primaryLabel: primaryLabel,
-      secondaryLabel: secondaryLabel,
-      primaryEnabled: primaryEnabled,
-      secondaryEnabled: secondaryEnabled,
-    );
-  });
-}
-
-/// Re-apply the bar config last declared by the page on [route]. Called from
-/// GetMaterialApp.routingCallback when returning (isBack) to that route.
-void restoreBarFor(String route) => _barConfigsByRoute[route]?.call();

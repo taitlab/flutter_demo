@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_demo/glass/widgets/bar/bar_model.dart';
 import 'package:get/get.dart';
 
+import '../../../widgets/bar/bar_handle.dart';
+import '../../../widgets/bar/bar_controller.dart';
 import '../../../widgets/bar/morph_bar.dart';
 
-class AddWalletController extends GetxController {
+class AddWalletController extends GetxController implements IBarController {
   RxString primaryLabel = 'Loading'.obs;
   RxBool primaryEnabled = false.obs;
+  RxBool immediate = false.obs;
+  Rx<BarMode> initialMode = BarMode.addWallet.obs;
 
   @override
   void onInit() {
     super.onInit();
-    configureBar(
-      to: BarMode.addWallet,
-      primaryLabel: primaryLabel,
-      primaryEnabled: primaryEnabled,
+  }
+
+
+
+  @override
+  BarConfig buildConfig() {
+    return BarConfig(
+      initialMode: BarMode.addWallet,
+      primaryLabel: primaryLabel.value,
+      primaryEnabled: primaryEnabled.value,
       onPrimary: () {
-        configureBar(
-          to: BarMode.none,
-        );
+        BarHandle.hide(true);
         Get.bottomSheet(
           Container(
             color: Colors.red,
@@ -25,11 +34,8 @@ class AddWalletController extends GetxController {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('标题'),
-                ElevatedButton(
-                  onPressed: () => Get.back(),
-                  child: Text('关闭'),
-                ),
+                Text('标题 $immediate'),
+                ElevatedButton(onPressed: () => Get.back(), child: Text('关闭')),
               ],
             ),
           ),
@@ -38,15 +44,11 @@ class AddWalletController extends GetxController {
     );
   }
 
-  void hideBar(){
-    configureBar(
-      to: BarMode.none,
-    );
+  void hideBar() {
+    BarHandle.hide(immediate.isTrue);
   }
 
-  void showBar(){
-    configureBar(
-      to: BarMode.addWallet,
-    );
+  void showBar() {
+    BarHandle.show();
   }
 }

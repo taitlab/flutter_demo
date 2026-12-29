@@ -4,6 +4,7 @@ import '../../../widgets/bar/bar_shared.dart';
 
 import 'package:get/get.dart';
 
+import '../../../widgets/bar/morph_bar.dart';
 import 'controller.dart';
 
 class AddWalletPage extends GetView<AddWalletController> {
@@ -28,12 +29,19 @@ class AddWalletPage extends GetView<AddWalletController> {
 
         ElevatedButton(
           onPressed: () {
-            controller.primaryLabel.value =  controller.primaryEnabled.isTrue ?'Add Wallet' : 'Loading';
+            controller.primaryLabel.value = controller.primaryEnabled.isTrue
+                ? 'Add Wallet'
+                : 'Loading';
           },
           child: const Text('Set button text'),
         ),
 
-
+        ElevatedButton(
+          onPressed: () {
+            controller.immediate.value = !controller.immediate.value;
+          },
+          child: const Text('change immediate'),
+        ),
 
         ElevatedButton(
           onPressed: () {

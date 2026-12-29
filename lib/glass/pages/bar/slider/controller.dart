@@ -1,11 +1,9 @@
 import 'package:get/get.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
+import '../../../widgets/bar/bar_model.dart';
+import '../../../widgets/bar/bar_controller.dart';
 
-class SliderController extends GetxController {
+class SliderController extends GetxController implements IBarController {
   @override
-  void onInit() {
-    super.onInit();
-    configureBar(to: BarMode.slider);
-  }
+  BarConfig buildConfig() => const BarConfig(initialMode: BarMode.slider);
 }

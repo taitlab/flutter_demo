@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
+import '../../../routes/page_name.dart';
 import '../../../shared/capsule_glass.dart';
 import '../../../shared/show_glass_drawer.dart';
 import '../../../shared/glass_shared.dart';
@@ -26,13 +27,13 @@ class EffectLabTabView extends StatelessWidget {
           icon: Icons.swipe_right_alt,
           title: 'Slide to confirm → Success',
           sub: 'Slide the knob: glass knob, Hero morph into the check circle, confetti, timer button and GrowRoute into a receipt',
-          onTap: () => Get.toNamed('/lab/confirm-send'),
+          onTap: () => Get.toNamed(PageName.labConfirmSend),
         ),
         GlassCard(
           icon: Icons.error_outline,
           title: 'Transaction failed · Cancel / Confirm',
           sub: 'BarMode.choice: two half-width actions, no back button',
-          onTap: () => Get.toNamed('/lab/failed'),
+          onTap: () => Get.toNamed(PageName.labFailed),
         ),
         GlassCard(
           icon: Icons.vertical_align_bottom,

@@ -1,23 +1,24 @@
 // Bar-animation tab of the wallet reveal entry page: a list that jumps to the
-// pages/bar/* views (registered in app.dart getPages) via Get.toNamed.
+// pages/bar/* views (registered in routes/app_pages.dart getPages) via Get.toNamed.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../routes/page_name.dart';
 import '../../../shared/glass_shared.dart';
 
 class EffectBarTabView extends StatelessWidget {
   const EffectBarTabView({super.key});
   static const _items = [
-    ('/bar/toolbar', 'toolbar', Icons.dashboard_outlined),
-    ('/bar/add-wallet', 'addWallet', Icons.account_balance_wallet_outlined),
-    ('/bar/share', 'share', Icons.ios_share),
-    ('/bar/search', 'search', Icons.search),
-    ('/bar/detail', 'detail', Icons.details_outlined),
-    ('/bar/menu', 'menu', Icons.menu_open),
-    ('/bar/back', 'back', Icons.arrow_back_outlined),
-    ('/bar/choice', 'choice', Icons.touch_app_outlined),
-    ('/bar/slider', 'slider', Icons.swipe_outlined),
+    (PageName.barToolbar, 'toolbar', Icons.dashboard_outlined),
+    (PageName.barAddWallet, 'addWallet', Icons.account_balance_wallet_outlined),
+    (PageName.barShare, 'share', Icons.ios_share),
+    (PageName.barSearch, 'search', Icons.search),
+    (PageName.barDetail, 'detail', Icons.details_outlined),
+    (PageName.barMenu, 'menu', Icons.menu_open),
+    (PageName.barBack, 'back', Icons.arrow_back_outlined),
+    (PageName.barChoice, 'choice', Icons.touch_app_outlined),
+    (PageName.barSlider, 'slider', Icons.swipe_outlined),
   ];
 
   @override

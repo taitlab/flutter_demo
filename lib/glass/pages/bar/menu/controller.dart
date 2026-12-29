@@ -1,22 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
+import '../../../widgets/bar/bar_model.dart';
+import '../../../widgets/bar/bar_controller.dart';
 
-class BarMenuController extends GetxController {
+class BarMenuController extends GetxController implements IBarController {
   @override
-  void onInit() {
-    super.onInit();
-    configureBar(
-      to: BarMode.menu,
-      menuItems: const [
-        'View On Explorer',
-        'Add Tag',
-        'Export Address Private Key',
-      ],
-      onMenuItem: (item) {
-        Get.bottomSheet(ListTile(title: Text(item)));
-      },
-    );
-  }
+  BarConfig buildConfig() => BarConfig(
+    initialMode: BarMode.menu,
+    menuItems: const [
+      'View On Explorer',
+      'Add Tag',
+      'Export Address Private Key',
+    ],
+    onMenuItem: (item) {
+      Get.bottomSheet(ListTile(title: Text(item)));
+    },
+  );
 }

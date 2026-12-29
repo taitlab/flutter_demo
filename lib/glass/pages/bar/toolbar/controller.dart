@@ -1,11 +1,9 @@
 import 'package:get/get.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
+import '../../../widgets/bar/bar_model.dart';
+import '../../../widgets/bar/bar_controller.dart';
 
-class ToolbarController extends GetxController {
+class ToolbarController extends GetxController implements IBarController {
   @override
-  void onInit() {
-    super.onInit();
-    configureBar(to: BarMode.toolbar);
-  }
+  BarConfig buildConfig() => const BarConfig(initialMode: BarMode.toolbar);
 }

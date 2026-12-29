@@ -1,21 +1,25 @@
 import 'package:get/get.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
+import '../../../routes/page_name.dart';
+import '../../../widgets/bar/bar_model.dart';
+import '../../../widgets/bar/bar_controller.dart';
 
-class FailedController extends GetxController {
-
+class FailedController extends GetxController implements IBarController {
   @override
   void onInit() {
     super.onInit();
-    configureBar(
-      to: BarMode.choice,
-      secondaryLabel: 'Cancel'.obs,
-      primaryLabel: 'Confirm'.obs,
+  }
+
+  @override
+  BarConfig buildConfig() {
+    return BarConfig(
+      initialMode: BarMode.choice,
+      secondaryLabel: 'Cancel',
+      primaryLabel: 'Confirm',
       onSecondary: () => Get.back(),
       onPrimary: () {
-        Get.offNamed('/lab/confirm-send');
+        Get.offNamed(PageName.labConfirmSend);
       },
     );
   }
-
 }
