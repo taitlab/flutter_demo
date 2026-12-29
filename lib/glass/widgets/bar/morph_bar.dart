@@ -42,7 +42,7 @@ class _Layout {
 }
 
 const _keys = [
-  'cancel', 'icons', 'back', 'search', 'acc', 'wallet', 'share', //
+  'cancel', 'icons', 'back', 'search', 'acc', 'wallet', //
   'fill', 'mid', 'purple', 'field', 'x', 'icons3', 'more', 'barv', 'menu',
 ];
 const _continuous = {
@@ -92,7 +92,14 @@ _Layout _layoutFor(BarMode m, double w) {
         half,
         _gap,
         _gap,
-        on({'back': 1, 'acc': 1, 'share': 1, 'fill': 1, 'mid': 1, 'purple': 1}),
+        on({
+          'back': 1,
+          'acc': 1,
+          'wallet': 1,
+          'fill': 1,
+          'mid': 1,
+          'purple': 1,
+        }),
       );
     case BarMode.search:
       return _Layout(wide, 0, _gap, 0, on({'field': 1, 'x': 1}));
@@ -221,10 +228,10 @@ class MorphBarState extends State<MorphBar>
   late ValueChanged<String>? _onMenuItem = widget.onMenuItem;
   late VoidCallback? _onPrimary = widget.onPrimary;
   late VoidCallback? _onSecondary = widget.onSecondary;
-  late String _primaryLabel = widget.primaryLabel;
-  late String _secondaryLabel = widget.secondaryLabel;
-  late bool _primaryEnabled = widget.primaryEnabled;
-  late bool _secondaryEnabled = widget.secondaryEnabled;
+  late RxString _primaryLabel = widget.primaryLabel.obs;
+  late RxString _secondaryLabel = widget.secondaryLabel.obs;
+  late RxBool _primaryEnabled = widget.primaryEnabled.obs;
+  late RxBool _secondaryEnabled = widget.secondaryEnabled.obs;
 
   void configure({
     BarMode? to,
@@ -234,37 +241,22 @@ class MorphBarState extends State<MorphBar>
     ValueChanged<String>? onMenuItem,
     VoidCallback? onBack,
     VoidCallback? onSecondary,
-    String? primaryLabel,
-    String? secondaryLabel,
-    bool? primaryEnabled,
-    bool? secondaryEnabled,
+    RxString? primaryLabel,
+    RxString? secondaryLabel,
+    RxBool? primaryEnabled,
+    RxBool? secondaryEnabled,
   }) {
-    bool differs(Object? next, Object? cur) => next != cur;
-    final changed =
-        differs(onBack, _onBack) ||
-        differs(onSearch, _onSearch) ||
-        differs(menuItems, _menuItems) ||
-        differs(onMenuItem, _onMenuItem) ||
-        differs(onPrimary, _onPrimary) ||
-        differs(onSecondary, _onSecondary) ||
-        differs(primaryLabel, _primaryLabel) ||
-        differs(secondaryLabel, _secondaryLabel) ||
-        differs(primaryEnabled, _primaryEnabled) ||
-        differs(secondaryEnabled, _secondaryEnabled);
-    if (changed) {
-      setState(() {
-        _onBack = onBack;
-        _onSearch = onSearch;
-        _menuItems = menuItems ?? [];
-        _onMenuItem = onMenuItem;
-        _onPrimary = onPrimary;
-        _onSecondary = onSecondary;
-        _primaryLabel = primaryLabel ?? _primaryLabel;
-        _secondaryLabel = secondaryLabel ?? _secondaryLabel;
-        _primaryEnabled = primaryEnabled ?? false;
-        _secondaryEnabled = secondaryEnabled ?? false;
-      });
-    }
+    _onBack = onBack ?? _onBack;
+    _onSearch = onSearch ?? _onSearch;
+    _menuItems = menuItems ?? _menuItems;
+    _onMenuItem = onMenuItem ?? _onMenuItem;
+    _onPrimary = onPrimary ?? _onPrimary;
+    _onSecondary = onSecondary ?? _onSecondary;
+    _primaryLabel = primaryLabel ?? _primaryLabel;
+    _secondaryLabel = secondaryLabel ?? _secondaryLabel;
+    _primaryEnabled = primaryEnabled ?? _primaryEnabled;
+    _secondaryEnabled = secondaryEnabled ?? _secondaryEnabled;
+
     if (to != null) go(to);
   }
 
@@ -472,11 +464,6 @@ class MorphBarState extends State<MorphBar>
     final o = l.o;
     final wide = (w - _h - _gap).clamp(0.0, double.infinity);
     final wr = (w - l.wl - l.g1 - l.wm - l.g2).clamp(0.0, double.infinity);
-    final fill = Color.lerp(
-      _blue,
-      _purple,
-      o['purple']!,
-    )!.withValues(alpha: o['fill']! * (_primaryEnabled ? 1 : .35));
 
     return LiquidGlassLayer(
       defaultAppearance: const LiquidGlassAppearance.ios27RegularDark(),
@@ -494,11 +481,13 @@ class MorphBarState extends State<MorphBar>
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  _fade(
-                    o['cancel']! * (_secondaryEnabled ? 1 : .45),
-                    _label(
-                      _secondaryLabel,
-                      _secondaryEnabled ? _onSecondary : null,
+                  Obx(
+                    () => _fade(
+                      o['cancel']! * (_secondaryEnabled.isTrue ? 1 : .45),
+                      _label(
+                        _secondaryLabel.value,
+                        _secondaryEnabled.isTrue ? _onSecondary : null,
+                      ),
                     ),
                   ),
                   _fade(
@@ -555,6 +544,7 @@ class MorphBarState extends State<MorphBar>
                                   fontSize: 16,
                                 ),
                                 decoration: const InputDecoration.collapsed(
+                                  border: InputBorder.none,
                                   hintText: 'Search tokens',
                                   hintStyle: TextStyle(color: Colors.white54),
                                 ),
@@ -583,13 +573,13 @@ class MorphBarState extends State<MorphBar>
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    _fade(
-                      o['acc']! * (_secondaryEnabled ? 1 : .45),
-                      _label(
-                        _secondaryLabel,
-                        _secondaryEnabled
-                            ? (_onSecondary ?? () => go(BarMode.addWallet))
-                            : null,
+                    Obx(
+                      () => _fade(
+                        o['acc']! * (_secondaryEnabled.isTrue ? 1 : .45),
+                        _label(
+                          _secondaryLabel.value,
+                          _secondaryEnabled.isTrue ? _onSecondary : null,
+                        ),
                       ),
                     ),
                     _fade(
@@ -619,43 +609,49 @@ class MorphBarState extends State<MorphBar>
 
             // RIGHT: search / X / more / Add Wallet / Share
             if (wr > .5)
-              _shape(
-                x: w - wr,
-                w: wr,
-                s: s,
-                ax: w,
-                single: true,
-                color: fill,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _fade(
-                      o['search']!,
-                      _icon(Icons.search, () => go(BarMode.search)),
-                    ),
-                    _fade(
-                      o['x']!,
-                      _icon(Icons.close, () {
-                        _text.clear();
-                        _onSearch?.call('');
-                        go(BarMode.toolbar);
-                      }),
-                    ),
-                    _fade(
-                      o['more']!,
-                      _icon(Icons.more_horiz, () => go(BarMode.menu)),
-                    ),
-                    _fade(
-                      o['wallet']! * (_primaryEnabled ? 1 : .45),
-                      _label(
-                        _primaryLabel,
-                        _primaryEnabled ? _onPrimary : null,
+              Obx(() {
+                final fill = Color.lerp(_blue, _purple, o['purple']!)!
+                    .withValues(
+                      alpha: o['fill']! * (_primaryEnabled.isTrue ? 1 : .35),
+                    );
+
+                return _shape(
+                  x: w - wr,
+                  w: wr,
+                  s: s,
+                  ax: w,
+                  single: true,
+                  color: fill,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      _fade(
+                        o['search']!,
+                        _icon(Icons.search, () => go(BarMode.search)),
                       ),
-                    ),
-                    _fade(o['share']!, _label(_primaryLabel, _onPrimary)),
-                  ],
-                ),
-              ),
+                      _fade(
+                        o['x']!,
+                        _icon(Icons.close, () {
+                          _text.clear();
+                          _onSearch?.call('');
+                          go(BarMode.toolbar);
+                        }),
+                      ),
+                      _fade(
+                        o['more']!,
+                        _icon(Icons.more_horiz, () => go(BarMode.menu)),
+                      ),
+                      _fade(
+                        o['wallet']! * (_primaryEnabled.isTrue ? 1 : .45),
+                        _label(
+                          _primaryLabel.value,
+                          _primaryEnabled.isTrue ? _onPrimary : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
           ],
         ),
       ),
@@ -840,10 +836,10 @@ void configureBar({
   ValueChanged<String>? onMenuItem,
   VoidCallback? onBack,
   VoidCallback? onSecondary,
-  String? primaryLabel,
-  String? secondaryLabel,
-  bool? primaryEnabled,
-  bool? secondaryEnabled,
+  RxString? primaryLabel,
+  RxString? secondaryLabel,
+  RxBool? primaryEnabled,
+  RxBool? secondaryEnabled,
 }) {
   // Remember this page's latest bar config so returning to it can restore it.
   final route = Get.currentRoute;

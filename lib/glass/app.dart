@@ -56,7 +56,7 @@ class _AppState extends State<App> {
     page: page,
     binding: binding,
     customTransition: LabPushTransition.shared,
-    transitionDuration: const Duration(milliseconds: 550),
+    transitionDuration: const Duration(milliseconds: 300),
   );
 
   @override
@@ -154,24 +154,30 @@ class _AppState extends State<App> {
         route(
           '/lab/confirm-send',
           () => const ConfirmSendPage(),
-          binding: BindingsBuilder(
-            () => Get.lazyPut(ConfirmSendController.new),
-          ),
+          binding: BindingsBuilder((){
+            Get.put(ConfirmSendController());
+          }),
         ),
         route(
           '/lab/success',
           () => const SuccessPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(SuccessController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(SuccessController());
+          }),
         ),
         route(
           '/lab/receipt',
           () => const ReceiptPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(ReceiptController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(ReceiptController());
+          }),
         ),
         route(
           '/lab/failed',
           () => const FailedPage(),
-          binding: BindingsBuilder(() => Get.lazyPut(FailedController.new)),
+          binding: BindingsBuilder(() {
+            Get.put(FailedController());
+          }),
         ),
       ],
       // 关键：builder 把底部栏包在根 Navigator 之外
@@ -191,10 +197,7 @@ class _AppState extends State<App> {
                   OverlayEntry(
                     builder: (_) => Material(
                       type: MaterialType.transparency,
-                      child: MorphBar(
-                        key: barKey,
-                        initialMode: BarMode.none,
-                      ),
+                      child: MorphBar(key: barKey, initialMode: BarMode.none),
                     ),
                   ),
                 ],

@@ -9,8 +9,8 @@ class ChoiceController extends GetxController {
     super.onInit();
     configureBar(
       to: BarMode.choice,
-      primaryEnabled: true,
-      secondaryEnabled: true,
+      primaryEnabled: true.obs,
+      secondaryEnabled: true.obs,
       onPrimary: () {
         Get.bottomSheet(const ListTile(title: Text('Confirm tapped')));
       },

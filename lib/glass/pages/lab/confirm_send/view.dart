@@ -52,12 +52,6 @@ class ConfirmSendPage extends GetView<ConfirmSendController> {
               ),
             ],
           ),
-          Positioned.fill(
-            child: MorphBar(
-              initialMode: BarMode.back,
-              onBack: () => Navigator.of(context).pop(),
-            ),
-          ),
           Positioned(
             left: 16 + 51 + 12,
             right: 16,

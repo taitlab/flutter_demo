@@ -10,13 +10,43 @@ class AddWalletPage extends GetView<AddWalletController> {
   const AddWalletPage({super.key});
   @override
   Widget build(BuildContext context) {
-    return const BarPageShell(
+    return BarPageShell(
       title: 'addWallet',
       subtitle: '添加钱包形态',
       children: [
-        BarCard(
+        const BarCard(
           title: 'BarMode.addWallet',
           text: '进入页面时全局底部栏 go(BarMode.addWallet)。',
+        ),
+
+        ElevatedButton(
+          onPressed: () {
+            controller.primaryEnabled.value = !controller.primaryEnabled.value;
+          },
+          child: const Text('Toggle button state'),
+        ),
+
+        ElevatedButton(
+          onPressed: () {
+            controller.primaryLabel.value =  controller.primaryEnabled.isTrue ?'Add Wallet' : 'Loading';
+          },
+          child: const Text('Set button text'),
+        ),
+
+
+
+        ElevatedButton(
+          onPressed: () {
+            controller.hideBar();
+          },
+          child: const Text('hide bar'),
+        ),
+
+        ElevatedButton(
+          onPressed: () {
+            controller.showBar();
+          },
+          child: const Text('show bar'),
         ),
       ],
     );

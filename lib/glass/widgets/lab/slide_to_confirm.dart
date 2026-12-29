@@ -270,7 +270,7 @@ class SuccessCircle extends StatelessWidget {
                   tween: Tween(begin: 0, end: 1),
                   duration: const Duration(milliseconds: 700),
                   curve: const Interval(.45, 1, curve: Curves.elasticOut),
-                  builder: (_, t, __) => Transform.scale(
+                  builder: (_, t, _) => Transform.scale(
                     scale: t,
                     child: Icon(
                       Icons.check_rounded,
