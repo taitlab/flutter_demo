@@ -1,6 +1,6 @@
 
 // ---------------------------------------------------------------------------
-// Global handle (merged from the old pages/bar/morph_bar.dart)
+// Global handle (merged from the old pages/morph/morph_bar.dart)
 //
 
 import 'package:flutter/cupertino.dart';

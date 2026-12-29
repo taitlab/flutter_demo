@@ -6,7 +6,7 @@ import 'package:liquid_glass_renderer/liquid_glass_renderer.dart';
 
 import 'bar_model.dart';
 
-const _h = 51.0; // bar height (Figma)
+const _h = 51.0; // morph height (Figma)
 const _gap = 12.0; // gap between buttons at rest (Figma)
 const _blend = 9.0; // merge distance, must stay below _gap
 const _blue = Color(0xFF3D3DF5); // Add Wallet
@@ -199,7 +199,7 @@ class MorphBarState extends State<MorphBar>
       _ctrl.forward(from: 0);
     }
     if (m == BarMode.search) {
-      _focus.requestFocus(); // opens the keyboard while the bar morphs
+      _focus.requestFocus(); // opens the keyboard while the morph morphs
     } else {
       _focus.unfocus();
     }
@@ -214,7 +214,7 @@ class MorphBarState extends State<MorphBar>
   }
 
   // Place MorphBar with Positioned.fill over your screen. It only takes taps
-  // on the bar itself (and on the scrim while the menu is open).
+  // on the morph itself (and on the scrim while the menu is open).
   @override
   Widget build(BuildContext context) {
     final kb = MediaQuery.viewInsetsOf(context).bottom; // keyboard height
@@ -594,7 +594,7 @@ class MorphBarState extends State<MorphBar>
     Color? color,
     bool single = false,
     double s = 1, // shrink factor (1 = full size)
-    double ax = 0, // the edge it shrinks toward: 0 = left, bar width = right
+    double ax = 0, // the edge it shrinks toward: 0 = left, morph width = right
     required Widget child,
   }) {
     final h0 = math.min(_h, w);
@@ -611,7 +611,7 @@ class MorphBarState extends State<MorphBar>
           );
     return Positioned(
       left: ax + (x - ax) * s,
-      top: _h - _h * s / 2 - h / 2, // shrinks toward the bar's bottom line
+      top: _h - _h * s / 2 - h / 2, // shrinks toward the morph's bottom line
       width: w * s,
       height: h,
       // Press: a single button swells ~9px, brightens and springs back with a

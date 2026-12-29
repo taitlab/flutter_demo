@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../widgets/bar/bar_model.dart';
-import '../../../widgets/bar/bar_controller.dart';
+import '../../../widgets/morph/bar_model.dart';
+import '../../../widgets/morph/bar_controller.dart';
 
 class BarMenuController extends GetxController implements IBarController {
   @override

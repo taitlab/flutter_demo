@@ -64,7 +64,7 @@ class _SuccessBodyState extends State<_SuccessBody> {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
-    // Demo layout: circle sits at 35% height, no bottom bar while processing /
+    // Demo layout: circle sits at 35% height, no bottom morph while processing /
     // on success (BARF.ok = 'none'), timer button anchored near the bottom.
     final circleY = top + 180 + 75;
     return Scaffold(

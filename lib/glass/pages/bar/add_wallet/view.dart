@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/bar_shared.dart';
+import '../../../widgets/morph/bar_shared.dart';
 
 import 'package:get/get.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
+import '../../../widgets/morph/morph_bar.dart';
 import 'controller.dart';
 
 class AddWalletPage extends GetView<AddWalletController> {
@@ -47,14 +47,14 @@ class AddWalletPage extends GetView<AddWalletController> {
           onPressed: () {
             controller.hideBar();
           },
-          child: const Text('hide bar'),
+          child: const Text('hide morph'),
         ),
 
         ElevatedButton(
           onPressed: () {
             controller.showBar();
           },
-          child: const Text('show bar'),
+          child: const Text('show morph'),
         ),
       ],
     );

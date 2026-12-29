@@ -9,7 +9,7 @@ import 'morph_bar.dart';
 /// slider: back + an empty glass track; lay SlideToConfirm (clear track) over
 /// the right shape so Send / Confirm morph into the slider instead of it
 /// sliding in with the page.
-/// none: nothing at all — the bar fades out (no glass, no buttons, no taps).
+/// none: nothing at all — the morph fades out (no glass, no buttons, no taps).
 enum BarMode {
   toolbar,
   addWallet,

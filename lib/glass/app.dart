@@ -3,10 +3,10 @@ import 'package:get/get.dart';
 
 import 'routes/app_pages.dart';
 import 'routes/page_name.dart';
-import 'widgets/bar/bar_controller.dart';
-import 'widgets/bar/bar_handle.dart';
-import 'widgets/bar/bar_model.dart';
-import 'widgets/bar/morph_bar.dart';
+import 'widgets/morph/bar_controller.dart';
+import 'widgets/morph/bar_handle.dart';
+import 'widgets/morph/bar_model.dart';
+import 'widgets/morph/morph_bar.dart';
 
 class App extends StatefulWidget {
   const App({super.key});

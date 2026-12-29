@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
-// Confirmation page: slider bar + SlideToConfirm over the empty glass track.
+// Confirmation page: slider morph + SlideToConfirm over the empty glass track.
 
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
+import '../../../widgets/morph/morph_bar.dart';
 import '../../../widgets/lab/slide_to_confirm.dart';
 import '../../../shared/glass_routes.dart';
 import '../../../shared/glass_shared.dart';

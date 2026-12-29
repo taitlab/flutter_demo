@@ -1,5 +1,5 @@
 // Bar-animation tab of the wallet reveal entry page: a list that jumps to the
-// pages/bar/* views (registered in routes/app_pages.dart getPages) via Get.toNamed.
+// pages/morph/* views (registered in routes/app_pages.dart getPages) via Get.toNamed.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

@@ -75,11 +75,11 @@ class TopGlass extends StatelessWidget {
   /// need a second Positioned + IgnorePointer layer in its own Stack.
   final Widget? background;
 
-  /// The bar's shrink state (MorphBar.mini). When the bar shrinks on scroll the
+  /// The morph's shrink state (MorphBar.mini). When the morph shrinks on scroll the
   /// header shrinks with it: same scale (.84), same spring, anchored at the top.
   final ValueListenable<bool>? mini;
 
-  /// Called on any touch of the header, so a shrunk header (and bar) grows back.
+  /// Called on any touch of the header, so a shrunk header (and morph) grows back.
   /// The touched button still runs its action in the same motion.
   final VoidCallback? onExpand;
   final TopLayout layout;
@@ -174,7 +174,7 @@ class TopGlass extends StatelessWidget {
     );
   }
 
-  /// Shrinks with the bar, toward [edge]. Left parts shrink toward the left
+  /// Shrinks with the morph, toward [edge]. Left parts shrink toward the left
   /// edge and right parts toward the right, so the buttons stay pinned to the
   /// sides instead of drifting to the middle.
   Widget _shrink(bool m, Alignment edge, Widget child) => AnimatedSlide(

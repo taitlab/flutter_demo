@@ -1,7 +1,7 @@
-import 'package:flutter_demo/glass/widgets/bar/bar_model.dart';
+import 'package:flutter_demo/glass/widgets/morph/bar_model.dart';
 import 'package:get/get.dart';
 
-import '../../../widgets/bar/bar_controller.dart';
+import '../../../widgets/morph/bar_controller.dart';
 
 class ReceiptController extends GetxController implements IBarController {
   @override

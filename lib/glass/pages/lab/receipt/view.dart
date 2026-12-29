@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/morph_bar.dart';
+import '../../../widgets/morph/morph_bar.dart';
 import '../../../shared/glass_shared.dart';
 
 import 'package:get/get.dart';

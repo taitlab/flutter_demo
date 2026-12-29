@@ -30,7 +30,7 @@ import '../pages/lab/success/view.dart';
 import '../pages/home/controller.dart';
 import '../pages/home/view.dart';
 import '../shared/glass_routes.dart';
-import '../widgets/bar/bar_controller.dart';
+import '../widgets/morph/bar_controller.dart';
 import 'page_name.dart';
 
 

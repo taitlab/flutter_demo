@@ -1,4 +1,4 @@
-// Shared shell and card for the bar demo pages (pages/bar/*).
+// Shared shell and card for the morph demo pages (pages/morph/*).
 
 import 'package:flutter/material.dart';
 

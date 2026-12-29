@@ -2,15 +2,15 @@
 abstract final class PageName {
   static const home = '/home';
 
-  static const barToolbar = '/bar/toolbar';
-  static const barAddWallet = '/bar/add-wallet';
-  static const barShare = '/bar/share';
-  static const barSearch = '/bar/search';
-  static const barDetail = '/bar/detail';
-  static const barMenu = '/bar/menu';
-  static const barBack = '/bar/back';
-  static const barChoice = '/bar/choice';
-  static const barSlider = '/bar/slider';
+  static const barToolbar = '/morph/toolbar';
+  static const barAddWallet = '/morph/add-wallet';
+  static const barShare = '/morph/share';
+  static const barSearch = '/morph/search';
+  static const barDetail = '/morph/detail';
+  static const barMenu = '/morph/menu';
+  static const barBack = '/morph/back';
+  static const barChoice = '/morph/choice';
+  static const barSlider = '/morph/slider';
 
   static const labConfirmSend = '/lab/confirm-send';
   static const labSuccess = '/lab/success';

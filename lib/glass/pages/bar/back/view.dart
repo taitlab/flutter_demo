@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/bar/bar_shared.dart';
+import '../../../widgets/morph/bar_shared.dart';
 
 import 'package:get/get.dart';
 
