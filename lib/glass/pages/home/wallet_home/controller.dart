@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../widgets/morph/bar_controller.dart';
-import '../../../widgets/morph/bar_model.dart';
-import '../../../widgets/dock/drag_controller.dart';
+import '../../../effect/morph/bar_controller.dart';
+import '../../../effect/morph/bar_model.dart';
+import '../../../effect/dock/drag_controller.dart';
 
 class WalletHomeController extends GetxController
     with GetSingleTickerProviderStateMixin
@@ -33,7 +33,7 @@ class WalletHomeController extends GetxController
   }
 
   @override
-  BarConfig buildConfig() {
+  BarConfig buildBar() {
     return BarConfig(initialMode: BarMode.addWallet, onBack: () => Get.back());
   }
 }

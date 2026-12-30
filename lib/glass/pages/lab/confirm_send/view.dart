@@ -2,16 +2,13 @@
 // Confirmation page: slider morph + SlideToConfirm over the empty glass track.
 
 import 'package:flutter/material.dart';
-
-import '../../../widgets/morph/morph_bar.dart';
-import '../../../widgets/lab/slide_to_confirm.dart';
-import '../../../shared/glass_routes.dart';
-import '../../../shared/glass_shared.dart';
-
 import 'package:get/get.dart';
 
-import 'controller.dart';
+import '../../../effect/shared/glass_routes.dart';
+import '../../../effect/shared/glass_shared.dart';
+import '../../../effect/shared/slide_to_confirm.dart';
 import '../success/view.dart';
+import 'controller.dart';
 
 class ConfirmSendPage extends GetView<ConfirmSendController> {
   const ConfirmSendPage({super.key});

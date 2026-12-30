@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 
 import '../../../routes/page_name.dart';
-import '../../../widgets/morph/bar_model.dart';
-import '../../../widgets/morph/bar_controller.dart';
+import '../../../effect/morph/bar_model.dart';
+import '../../../effect/morph/bar_controller.dart';
 
 class FailedController extends GetxController implements IBarController {
   @override
@@ -11,7 +11,7 @@ class FailedController extends GetxController implements IBarController {
   }
 
   @override
-  BarConfig buildConfig() {
+  BarConfig buildBar() {
     return BarConfig(
       initialMode: BarMode.choice,
       secondaryLabel: 'Cancel',

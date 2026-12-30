@@ -1,12 +1,12 @@
 // Wallet reveal demo: wallet_home is a curtain over Manage Wallet.
-// The wallet_home tab area lives in widgets/wallet_home/view.dart; this page
+// The wallet_home tab area lives in effect/wallet_home/effect.dart; this page
 // only wires the shell (curtain), the wallet list and the morph morph.
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../widgets/dock/drag_controller.dart';
-import '../../widgets/dock/draggable_dock.dart';
+import '../../effect/dock/drag_controller.dart';
+import '../../effect/dock/draggable_dock.dart';
 import 'wallet_home/view.dart';
 import 'manage_wallets/view.dart';
 import 'controller.dart';

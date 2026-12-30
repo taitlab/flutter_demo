@@ -1,12 +1,9 @@
 // Receipt page, grown out of the TimerButton via GrowRoute.
 
 import 'package:flutter/material.dart';
-
-import '../../../widgets/morph/morph_bar.dart';
-import '../../../shared/glass_shared.dart';
-
 import 'package:get/get.dart';
 
+import '../../../effect/shared/glass_shared.dart';
 import 'controller.dart';
 
 class ReceiptPage extends GetView<ReceiptController> {

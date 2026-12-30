@@ -12,8 +12,8 @@ abstract final class PageName {
   static const barChoice = '/morph/choice';
   static const barSlider = '/morph/slider';
 
-  static const labConfirmSend = '/lab/confirm-send';
-  static const labSuccess = '/lab/success';
-  static const labReceipt = '/lab/receipt';
-  static const labFailed = '/lab/failed';
+  static const labConfirmSend = '/effect/confirm-send';
+  static const labSuccess = '/effect/success';
+  static const labReceipt = '/effect/receipt';
+  static const labFailed = '/effect/failed';
 }

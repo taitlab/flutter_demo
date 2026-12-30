@@ -15,25 +15,6 @@ Route<void> morphRoute(Widget page) => PageRouteBuilder<void>(
       Opacity(opacity: (a.value * 1.6).clamp(0.0, 1.0), child: child),
 );
 
-/// Keeps the circle hidden while the route flies in, so only the morphing blue
-/// shape is visible until it lands (the demo toggles okc visibility at the end).
-class ShowWhenSettled extends StatelessWidget {
-  const ShowWhenSettled({super.key, required this.child});
-  final Widget child;
-  @override
-  Widget build(BuildContext context) {
-    final a = ModalRoute.of(context)?.animation;
-    if (a == null) return child;
-    return AnimatedBuilder(
-      animation: a,
-      builder: (_, child) => Opacity(
-        opacity: a.status == AnimationStatus.forward ? 0 : 1,
-        child: child,
-      ),
-      child: child,
-    );
-  }
-}
 
 /// iOS-style push from the demo (550ms, easeInOutCubic): the new page slides in
 /// from the right with a left shadow while the page underneath drifts 30% left

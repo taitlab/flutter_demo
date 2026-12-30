@@ -4,10 +4,11 @@ import 'package:easy_refresh/easy_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../shared/capsule_glass.dart';
-import '../../../shared/top_glass.dart';
-import '../../../widgets/dock/dock_nested_scroll_registration.dart';
-import '../../../shared/glass_shared.dart';
+
+import '../../../effect/dock/dock_nested_scroll_registration.dart';
+import '../../../effect/shared/capsule_glass.dart';
+import '../../../effect/shared/glass_shared.dart';
+import '../../../effect/shared/top_glass.dart';
 import 'effect_bar_tab_view.dart';
 import 'effect_lab_tab_view.dart';
 import 'controller.dart';

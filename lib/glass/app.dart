@@ -3,10 +3,10 @@ import 'package:get/get.dart';
 
 import 'routes/app_pages.dart';
 import 'routes/page_name.dart';
-import 'widgets/morph/bar_controller.dart';
-import 'widgets/morph/bar_handle.dart';
-import 'widgets/morph/bar_model.dart';
-import 'widgets/morph/morph_bar.dart';
+import 'effect/morph/bar_controller.dart';
+import 'effect/morph/bar_handle.dart';
+import 'effect/morph/bar_model.dart';
+import 'effect/morph/morph_bar.dart';
 
 class App extends StatefulWidget {
   const App({super.key});
@@ -57,17 +57,17 @@ class _AppState extends State<App> {
                     OverlayEntry(
                       builder: (_) {
                         return Obx(() {
-                          var buildConfig = BarConfig();
+                          var buildBar = BarConfig();
                           if (Get.isRegistered<IBarController>(
                             tag: _currentRoute.value,
                           )) {
-                            buildConfig = Get.find<IBarController>(
+                            buildBar = Get.find<IBarController>(
                               tag: _currentRoute.value,
-                            ).buildConfig();
+                            ).buildBar();
                           }
                           return MorphBar(
                             key: BarHandle.key,
-                            config: buildConfig,
+                            config: buildBar,
                           );
                         });
                       },

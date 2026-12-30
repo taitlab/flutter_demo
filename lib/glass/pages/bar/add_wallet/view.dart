@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../../widgets/morph/bar_shared.dart';
+import '../../../effect/morph/bar_shared.dart';
 
 import 'package:get/get.dart';
 
-import '../../../widgets/morph/morph_bar.dart';
+import '../../../effect/morph/morph_bar.dart';
 import 'controller.dart';
 
 class AddWalletPage extends GetView<AddWalletController> {

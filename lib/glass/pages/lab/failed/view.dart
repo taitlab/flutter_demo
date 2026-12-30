@@ -3,8 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../shared/glass_shared.dart';
-
+import '../../../effect/shared/glass_shared.dart';
 import 'controller.dart';
 
 class FailedPage extends GetView<FailedController> {

@@ -5,15 +5,12 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-
-import '../../../shared/capsule_glass.dart';
-import '../../../widgets/lab/slide_to_confirm.dart';
-import '../../../widgets/lab/timer_button.dart';
-import '../../../shared/glass_routes.dart';
-import '../receipt/view.dart';
-
 import 'package:get/get.dart';
 
+import '../../../effect/shared/capsule_glass.dart';
+import '../../../effect/shared/success_circle.dart';
+import '../../../effect/shared/timer_button.dart';
+import '../receipt/view.dart';
 import 'controller.dart';
 
 class SuccessPage extends GetView<SuccessController> {
@@ -23,7 +20,7 @@ class SuccessPage extends GetView<SuccessController> {
   Widget build(BuildContext context) => const _SuccessBody();
 }
 
-// Processing/confetti state is view-local animation plumbing, so it stays in
+// Processing/confetti state is effect-local animation plumbing, so it stays in
 // a private StatefulWidget below the GetView shell.
 class _SuccessBody extends StatefulWidget {
   const _SuccessBody();
@@ -52,13 +49,6 @@ class _SuccessBodyState extends State<_SuccessBody> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
-  }
-
-  void _growToReceipt(Rect from) {
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      GrowRoute<void>(from: from, builder: (_) => const ReceiptPage()),
-    );
   }
 
   @override
@@ -130,7 +120,15 @@ class _SuccessBodyState extends State<_SuccessBody> {
               child: TimerButton(
                 label: 'View details',
                 duration: const Duration(seconds: 4),
-                onComplete: _growToReceipt,
+                onComplete: (Rect from) {
+                  if (!mounted) return;
+                  Navigator.of(context).pushReplacement(
+                    GrowRoute<void>(
+                      from: from,
+                      builder: (_) => const ReceiptPage(),
+                    ),
+                  );
+                },
               ),
             ),
         ],

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_demo/glass/widgets/morph/bar_model.dart';
+import 'package:flutter_demo/glass/effect/morph/bar_model.dart';
 import 'package:get/get.dart';
 
-import '../../../widgets/morph/bar_handle.dart';
-import '../../../widgets/morph/bar_controller.dart';
-import '../../../widgets/morph/morph_bar.dart';
+import '../../../effect/morph/bar_handle.dart';
+import '../../../effect/morph/bar_controller.dart';
+import '../../../effect/morph/morph_bar.dart';
 
 class AddWalletController extends GetxController implements IBarController {
   RxString primaryLabel = 'Loading'.obs;
@@ -20,7 +20,7 @@ class AddWalletController extends GetxController implements IBarController {
 
 
   @override
-  BarConfig buildConfig() {
+  BarConfig buildBar() {
     return BarConfig(
       initialMode: BarMode.addWallet,
       primaryLabel: primaryLabel.value,

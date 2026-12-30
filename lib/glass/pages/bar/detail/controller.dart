@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
 
-import '../../../widgets/morph/bar_model.dart';
-import '../../../widgets/morph/bar_controller.dart';
+import '../../../effect/morph/bar_model.dart';
+import '../../../effect/morph/bar_controller.dart';
 
 class DetailController extends GetxController implements IBarController {
   @override
-  BarConfig buildConfig() => const BarConfig(initialMode: BarMode.detail);
+  BarConfig buildBar() => const BarConfig(initialMode: BarMode.detail);
 }

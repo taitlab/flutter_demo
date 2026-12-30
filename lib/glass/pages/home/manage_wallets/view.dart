@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 
-import '../../../shared/capsule_glass.dart';
+import '../../../effect/shared/capsule_glass.dart';
 import 'controller.dart';
 
 class ManageWalletsPage extends GetView<ManageWalletsController> {
@@ -140,7 +140,7 @@ class _WalletTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null) trailing!,
+              ?trailing,
             ],
           ),
         ),

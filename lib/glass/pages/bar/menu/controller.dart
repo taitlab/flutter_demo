@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../widgets/morph/bar_model.dart';
-import '../../../widgets/morph/bar_controller.dart';
+import '../../../effect/morph/bar_model.dart';
+import '../../../effect/morph/bar_controller.dart';
 
 class BarMenuController extends GetxController implements IBarController {
   @override
-  BarConfig buildConfig() => BarConfig(
+  BarConfig buildBar() => BarConfig(
     initialMode: BarMode.menu,
     menuItems: const [
       'View On Explorer',

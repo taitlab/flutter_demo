@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../routes/page_name.dart';
-import '../../widgets/morph/morph_bar.dart';
-import '../../widgets/dock/drag_controller.dart';
-import '../../widgets/dock/draggable_dock.dart';
+import '../../effect/morph/morph_bar.dart';
+import '../../effect/dock/drag_controller.dart';
+import '../../effect/dock/draggable_dock.dart';
 import 'wallet_home/controller.dart';
 
 class HomeController extends GetxController {

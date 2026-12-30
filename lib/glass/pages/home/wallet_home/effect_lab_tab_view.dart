@@ -1,17 +1,17 @@
-// Effect lab view: exercises the building blocks on top of MorphBar,
+// Effect effect effect: exercises the building blocks on top of MorphBar,
 // embedded as tab1 of the wallet reveal entry page.
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
+import '../../../effect/shared/capsule_glass.dart';
+import '../../../effect/shared/glass_shared.dart';
+import '../../../effect/shared/show_glass_drawer.dart';
 import '../../../routes/page_name.dart';
-import '../../../shared/capsule_glass.dart';
-import '../../../shared/show_glass_drawer.dart';
-import '../../../shared/glass_shared.dart';
 
-/// The lab body without a Scaffold or header: scroll progress (used by the
-/// host's TopGlass) is no longer tracked here — the wallet wallet_home view wraps
+/// The effect body without a Scaffold or header: scroll progress (used by the
+/// host's TopGlass) is no longer tracked here — the wallet wallet_home effect wraps
 /// this widget in its own NotificationListener instead.
 /// Embedded in EasyRefresh.nested, so the ListView rides the host's primary
 /// scroll controller.

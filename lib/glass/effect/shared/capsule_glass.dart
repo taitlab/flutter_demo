@@ -12,3 +12,15 @@ Widget capsuleGlass({required double radius, required Widget child}) =>
       appearance: _glassLook,
       child: child,
     );
+
+Widget blueStadium() => const DecoratedBox(
+  decoration: ShapeDecoration(color: kBlue, shape: StadiumBorder()),
+);
+
+Widget confirmHeroFlight(
+    BuildContext _,
+    Animation<double> _,
+    HeroFlightDirection _,
+    BuildContext _,
+    BuildContext _,
+    ) => blueStadium();

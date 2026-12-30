@@ -4,8 +4,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../effect/shared/glass_shared.dart';
 import '../../../routes/page_name.dart';
-import '../../../shared/glass_shared.dart';
 
 class EffectBarTabView extends StatelessWidget {
   const EffectBarTabView({super.key});
